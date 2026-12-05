@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>About Us — DoorSkill</title>
+<meta name="description" content="DoorSkill's mission: Education and skills should be accessible to everyone, everywhere, completely free."/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" href="../assets/logo.png" type="image/png"/>
+<link rel="stylesheet" href="../assets/shared.css"/>
+<style>
+.about-hero{padding:116px 5% 60px;background:linear-gradient(135deg,#fff 0%,var(--pink-bg) 50%,var(--rose-lt) 100%);text-align:center;border-bottom:1px solid var(--border);}
+.about-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,4.5vw,3.1rem);font-weight:900;color:var(--dark);margin-bottom:14px;}
+.about-hero p{font-size:17px;color:var(--mid);max-width:680px;margin:0 auto;line-height:1.7;}
+</style>
+</head>
+<body>
+<div id="navMount"></div>
+
+<section class="about-hero">
+  <div class="section-tag">🌍 Our Global Mission</div>
+  <h1>Open the Door to Every Skill.</h1>
+  <p>Education and skills should be accessible to everyone, everywhere. DoorSkill connects eager learners with passionate teachers around the world — completely free.</p>
+</section>
+
+<section class="ds-section">
+  <div class="container">
+    <div class="grid-2" style="gap:36px;align-items:center;">
+      <div>
+        <div class="section-tag">💡 Why DoorSkill Exists</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.6rem,3vw,2.3rem);font-weight:900;color:var(--dark);margin-bottom:14px;">Learn. Practice. Teach. Achieve.</h2>
+        <p style="font-size:15px;color:var(--mid);line-height:1.8;margin-bottom:14px;">Too many people with talent and ambition are locked out of quality learning because of high course fees or lack of structured practice. DoorSkill removes those barriers completely.</p>
+        <p style="font-size:15px;color:var(--mid);line-height:1.8;">Any student can explore hundreds of skills, watch lessons, study PDFs, take daily tests, build practical projects, and earn verifiable certificates — at zero cost. Meanwhile, experienced professionals and educators can apply to teach, passing a careful team review so every published course stays trustworthy.</p>
+      </div>
+      <div class="grid-2" style="gap:16px;">
+        <div class="card p-24">
+          <div style="font-size:32px;margin-bottom:8px;">🆓</div>
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">100% Free Forever</h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.55;">No subscriptions, no locked lessons, no hidden fees for learners.</p>
+        </div>
+        <div class="card p-24">
+          <div style="font-size:32px;margin-bottom:8px;">🛡️</div>
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">Reviewed Quality</h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.55;">Every teacher application and course is reviewed before publication.</p>
+        </div>
+        <div class="card p-24">
+          <div style="font-size:32px;margin-bottom:8px;">📝</div>
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">Daily Practice</h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.55;">Daily assessments and practical projects reinforce real mastery.</p>
+        </div>
+        <div class="card p-24">
+          <div style="font-size:32px;margin-bottom:8px;">🤝</div>
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">Global Community</h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.55;">Students and mentors connect, answer questions, and grow together.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ds-section ds-section-dark">
+  <div class="container text-center">
+    <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:900;color:#fff;margin-bottom:12px;">Ready to Open Your Next Door?</h2>
+    <p style="font-size:16px;color:rgba(255,255,255,.7);max-width:540px;margin:0 auto 28px;">Join DoorSkill today as a student or apply as a teacher to empower learners across the globe.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="../auth/signup.html" class="btn btn-fill btn-lg">Start Learning — It's Free</a>
+      <a href="../auth/teacher-apply.html" class="btn btn-outline btn-lg" style="color:#fff;border-color:rgba(255,255,255,.4);">Become a Teacher</a>
+    </div>
+  </div>
+</section>
+
+<div id="footerMount"></div>
+
+<script src="../assets/shared.js"></script>
+<script>
+document.getElementById('navMount').innerHTML = getNavHTML('about', '../');
+document.getElementById('footerMount').innerHTML = getFooterHTML('../');
+initNavScroll();
+initMobileMenu();
+</script>
+</body>
+</html>

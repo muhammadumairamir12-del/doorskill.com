@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DoorSkill — Open the Door to Every Skill</title>
+<meta name="description" content="DoorSkill is a completely free global learning platform. Discover, learn and master thousands of skills from expert teachers worldwide. 100% free, forever."/>
+<meta name="keywords" content="DoorSkill, free learning, online courses, skill development, free education, teach online"/>
+<meta property="og:title" content="DoorSkill — Open the Door to Every Skill"/>
+<meta property="og:description" content="Learn any skill for free. Teach what you know. Join DoorSkill today."/>
+<meta property="og:type" content="website"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" href="assets/logo.png" type="image/png"/>
+<link rel="stylesheet" href="assets/shared.css"/>
+<style>
+/* ── HERO FLOATERS ── */
+.floater{position:absolute;background:#fff;border-radius:16px;border:1.5px solid var(--border);padding:10px 14px;box-shadow:0 8px 32px rgba(244,63,94,.12);display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--dark);white-space:nowrap;z-index:1;}
+.floater-icon{font-size:20px;}
+.floater-sub{font-size:10px;color:var(--muted);margin-top:1px;font-weight:400;}
+.fl-1{top:22%;left:2%;animation:float1 6s ease-in-out infinite;}
+.fl-2{top:15%;right:2%;animation:float2 7s ease-in-out infinite;}
+.fl-3{bottom:30%;left:1%;animation:float1 8s ease-in-out infinite 1s;}
+.fl-4{bottom:24%;right:2%;animation:float2 6.5s ease-in-out infinite .5s;}
+.fl-5{top:50%;left:0%;animation:float1 9s ease-in-out infinite 2s;}
+@keyframes float1{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+@keyframes float2{0%,100%{transform:translateY(0);}50%{transform:translateY(10px);}}
+/* ── POPULAR TAGS ── */
+.popular-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;animation:fadeUp .8s .45s ease both;}
+.popular-tags span{font-size:13px;color:var(--muted);font-weight:500;}
+.tag{padding:5px 14px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.8);font-size:13px;color:var(--mid);cursor:pointer;transition:all .2s;backdrop-filter:blur(8px);}
+.tag:hover{border-color:var(--rose);color:var(--rose);background:var(--rose-lt);transform:translateY(-1px);}
+/* ── HERO BUTTONS ── */
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px;animation:fadeUp .8s .4s ease both;}
+/* ── CATEGORIES ── */
+.cat-icon-box{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;transition:transform .25s;}
+.cat-card:hover .cat-icon-box{transform:scale(1.1);}
+.cat-skills-preview{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6;}
+/* ── STEPS ── */
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;max-width:960px;margin:0 auto;}
+/* ── DARK SECTION CARDS ── */
+.ps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:rgba(255,255,255,.06);border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.08);}
+.ps-card{padding:36px 24px;text-align:center;position:relative;overflow:hidden;transition:all .3s;}
+.ps-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(244,63,94,0),rgba(244,63,94,.08));opacity:0;transition:opacity .3s;}
+.ps-card:hover::before{opacity:1;}
+.ps-card-icon{font-size:36px;margin-bottom:14px;display:block;}
+.ps-card-num{font-family:'Playfair Display',serif;font-size:40px;font-weight:900;color:#fff;line-height:1;background:linear-gradient(135deg,var(--rose-md),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ps-card-lbl{font-size:13px;color:rgba(255,255,255,.5);margin-top:6px;}
+.ps-card-bar{height:3px;border-radius:2px;margin-top:16px;background:rgba(255,255,255,.1);overflow:hidden;}
+.ps-card-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--rose),var(--rose-md));width:0%;transition:width 1.5s ease;}
+.ps-card.anim .ps-card-fill{width:var(--fill,70%);}
+/* ── TEACH SECTION ── */
+.teach-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;max-width:960px;margin:0 auto;}
+.teach-mockup{background:var(--dark);border-radius:20px;padding:28px;border:1.5px solid rgba(255,255,255,.1);}
+.teach-mockup-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px;color:rgba(255,255,255,.75);}
+.teach-mockup-row:last-child{border-bottom:none;}
+.tm-icon{font-size:18px;flex-shrink:0;}
+.tm-pill{margin-left:auto;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;}
+/* ── TRUST CARDS ── */
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.trust-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--r-lg);padding:28px 20px;text-align:center;transition:all .25s;position:relative;overflow:hidden;}
+.trust-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--rose),var(--rose-md));transform:scaleX(0);transform-origin:left;transition:transform .3s;}
+.trust-card:hover::after{transform:scaleX(1);}
+.trust-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);}
+.trust-icon{font-size:40px;margin-bottom:14px;}
+.trust-title{font-size:15px;font-weight:700;color:var(--dark);margin-bottom:8px;}
+.trust-desc{font-size:13px;color:var(--muted);line-height:1.6;}
+/* ── LEADERBOARD PREVIEW ── */
+.lb-table{width:100%;border-collapse:collapse;max-width:700px;margin:0 auto;}
+.lb-table th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:10px 14px;border-bottom:1.5px solid var(--border);}
+.lb-table td{padding:12px 14px;font-size:14px;color:var(--dark);border-bottom:1px solid var(--border);vertical-align:middle;}
+.lb-table tr:last-child td{border-bottom:none;}
+.lb-rank{font-family:'Playfair Display',serif;font-size:18px;font-weight:900;color:var(--rose);width:40px;}
+.lb-medal{font-size:20px;}
+/* ── CTA SECTION ── */
+.cta-section{background:linear-gradient(135deg,var(--rose) 0%,var(--rose-dk) 100%);padding:80px 5%;text-align:center;position:relative;overflow:hidden;}
+.cta-section::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.07) 1px,transparent 1px);background-size:26px 26px;}
+.cta-blob{position:absolute;border-radius:50%;filter:blur(60px);background:rgba(255,255,255,.1);}
+.cta-blob-1{width:300px;height:300px;top:-100px;right:-50px;}
+.cta-blob-2{width:200px;height:200px;bottom:-60px;left:-40px;}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;}
+.cta-btn-wh{padding:14px 32px;border-radius:10px;border:none;background:#fff;color:var(--rose);font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:8px;}
+.cta-btn-wh:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.2);}
+.cta-btn-ol{padding:14px 32px;border-radius:10px;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:8px;}
+.cta-btn-ol:hover{background:rgba(255,255,255,.15);border-color:#fff;}
+/* RESPONSIVE */
+@media(max-width:900px){.fl-1,.fl-3,.fl-5{display:none;}.ps-grid{grid-template-columns:1fr 1fr;}.trust-grid{grid-template-columns:1fr 1fr;}.teach-grid{grid-template-columns:1fr;}.teach-mockup{display:none;}}
+@media(max-width:768px){.ps-grid{grid-template-columns:1fr 1fr;}.trust-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.fl-2,.fl-4{display:none;}.trust-grid{grid-template-columns:1fr;}.cta-btns{flex-direction:column;align-items:center;}.hero-btns{flex-direction:column;align-items:center;}}
+</style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="ds-nav" id="dsNavbar">
+  <a href="index.html" class="nav-logo">
+    <img src="assets/logo.png" alt="DoorSkill Logo">
+    <span class="nav-logo-text">DoorSkill</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="pages/explore.html">Explore Skills</a></li>
+    <li><a href="pages/competitions.html">Competitions</a></li>
+    <li><a href="pages/categories.html">Categories</a></li>
+    <li><a href="pages/how-it-works.html">How It Works</a></li>
+    <li><a href="pages/community.html">Community</a></li>
+    <li><a href="pages/about.html">About Us</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="auth/login.html" class="btn btn-outline btn-sm">Login</a>
+    <a href="auth/signup.html" class="btn btn-fill btn-sm">Join Free</a>
+  </div>
+  <button class="nav-hamburger" aria-label="Menu">☰</button>
+</nav>
+<div class="mobile-nav" id="mobileNav">
+  <a href="index.html">Home</a>
+  <a href="pages/explore.html">Explore Skills</a>
+  <a href="pages/competitions.html">Competitions</a>
+  <a href="pages/categories.html">Categories</a>
+  <a href="pages/how-it-works.html">How It Works</a>
+  <a href="pages/community.html">Community</a>
+  <a href="pages/about.html">About Us</a>
+  <div class="mob-actions">
+    <a href="auth/login.html" class="btn btn-outline btn-sm">Login</a>
+    <a href="auth/signup.html" class="btn btn-fill btn-sm">Join Free</a>
+  </div>
+</div>
+
+<!-- ══ HERO ══ -->
+<section class="ds-hero">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="blob blob-4"></div>
+
+  <!-- Floating edu bubbles -->
+  <div class="floater fl-1">
+    <div class="floater-icon">💻</div>
+    <div><div>Web Development</div><div class="floater-sub">12 Courses · Free</div></div>
+  </div>
+  <div class="floater fl-2">
+    <div class="floater-icon">🎓</div>
+    <div><div>Ahmed Raza</div><div class="floater-sub">Teacher · Python</div></div>
+  </div>
+  <div class="floater fl-3">
+    <div class="floater-icon">📚</div>
+    <div><div>1,247 learning now</div><div class="floater-sub">Join them!</div></div>
+  </div>
+  <div class="floater fl-4">
+    <div class="floater-icon">🏆</div>
+    <div><div>Certificate Earned!</div><div class="floater-sub">Graphic Design</div></div>
+  </div>
+  <div class="floater fl-5">
+    <div class="floater-icon">📡</div>
+    <div><div>Live Class Today</div><div class="floater-sub">Digital Marketing</div></div>
+  </div>
+
+  <div class="hero-content">
+    <!-- Badge -->
+    <div class="hero-badge anim-fadeDown">
+      <span class="live-dot"></span>
+      <span>🌍 Free for Everyone, Everywhere</span>
+    </div>
+
+    <!-- Heading -->
+    <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2.4rem,5.5vw,4.2rem);font-weight:900;line-height:1.1;letter-spacing:-.02em;color:var(--dark);animation:fadeDown .8s .1s ease both;margin-bottom:24px;">
+      Open the Door to<br/>
+      <em style="font-style:normal;background:linear-gradient(135deg,var(--rose),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Every Skill.</em>
+    </h1>
+
+    <!-- Search Bar -->
+    <div style="max-width:640px;width:100%;margin:0 auto;animation:fadeUp .8s .2s ease both;">
+      <div class="search-glow-wrap">
+        <div class="search-inner">
+          <svg width="18" height="18" fill="none" stroke="#6366F1" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="heroSearch" placeholder='Search skills — "Python", "Graphic Design", "English"...' autocomplete="off" onkeydown="if(event.key==='Enter')doHeroSearch()"/>
+          <button class="search-submit" onclick="doHeroSearch()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Explore
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popular Tags -->
+    <div class="popular-tags">
+      <span>Popular:</span>
+      <div class="tag" onclick="doSearch('Python')">🐍 Python</div>
+      <div class="tag" onclick="doSearch('Web Development')">🌐 Web Dev</div>
+      <div class="tag" onclick="doSearch('Graphic Design')">🎨 Design</div>
+      <div class="tag" onclick="doSearch('English')">🗣️ English</div>
+      <div class="tag" onclick="doSearch('Digital Marketing')">📱 Marketing</div>
+      <div class="tag" onclick="doSearch('Leadership')">👑 Leadership</div>
+    </div>
+
+    <!-- Description -->
+    <p style="font-size:16px;color:var(--mid);line-height:1.7;max-width:580px;margin:16px auto 0;animation:fadeUp .8s .35s ease both;">
+      Discover, learn and master thousands of skills from people around the world. Explore free courses, practical lessons, live classes and learning resources. Your journey starts here.
+    </p>
+
+    <!-- CTA Buttons -->
+    <div class="hero-btns">
+      <a href="auth/signup.html" class="btn btn-fill btn-lg">🚀 Start Learning — It's Free</a>
+      <a href="auth/teacher-apply.html" class="btn btn-outline btn-lg">🎓 Become a Teacher</a>
+    </div>
+
+    <!-- Stats Strip -->
+    <div class="stats-strip">
+      <div class="stat"><div class="stat-num" id="stat-courses">500+</div><div class="stat-lbl">Free Courses</div></div>
+      <div class="stat"><div class="stat-num" id="stat-students">10K+</div><div class="stat-lbl">Students Enrolled</div></div>
+      <div class="stat"><div class="stat-num" id="stat-teachers">200+</div><div class="stat-lbl">Expert Teachers</div></div>
+      <div class="stat"><div class="stat-num" id="stat-skills">150+</div><div class="stat-lbl">Skills Available</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CATEGORIES ══ -->
+<section class="ds-section reveal" style="background:#fff;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:44px;flex-wrap:wrap;gap:16px;">
+    <div>
+      <div class="section-tag">All Categories</div>
+      <h2 class="section-title">Learn Any Skill,<br/>Completely Free</h2>
+      <p class="section-sub">6 categories, 150+ skills, thousands of free courses — and growing every day.</p>
+    </div>
+    <a href="pages/categories.html" class="btn btn-outline">View All Categories →</a>
+  </div>
+  <div class="grid-3" id="categoriesGrid">
+    <!-- Filled by JS -->
+  </div>
+</section>
+
+<!-- ══ HOW IT WORKS ══ -->
+<section class="ds-section-alt reveal" id="how-it-works">
+  <div style="text-align:center;margin-bottom:48px;">
+    <div class="section-tag">Simple Process</div>
+    <h2 class="section-title">How DoorSkill Works</h2>
+    <p class="section-sub" style="margin:10px auto 0;">Start learning in minutes. No fees, no limits, no excuses.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card"><div class="step-num">01</div><div class="step-icon">🔍</div><div class="step-title">Explore Skills</div><div class="step-desc">Browse 150+ skills across 6 categories. Use search or filter by category to find what you want to learn.</div></div>
+    <div class="step-card"><div class="step-num">02</div><div class="step-icon">📚</div><div class="step-title">Enroll Free</div><div class="step-desc">Join any course. No fees, no credit card, no limits. Create your free account and start instantly.</div></div>
+    <div class="step-card"><div class="step-num">03</div><div class="step-icon">🎓</div><div class="step-title">Learn & Practice</div><div class="step-desc">Watch videos, read lessons, do exercises, attempt daily tests and join live classes with expert teachers.</div></div>
+    <div class="step-card"><div class="step-num">04</div><div class="step-icon">🏆</div><div class="step-title">Earn & Achieve</div><div class="step-desc">Complete courses, ace tests, climb the leaderboard and earn verified certificates and achievement badges.</div></div>
+  </div>
+  <div style="text-align:center;margin-top:40px;">
+    <a href="pages/how-it-works.html" class="btn btn-fill">Learn More About the Platform →</a>
+  </div>
+</section>
+
+<!-- ══ FEATURED COURSES ══ -->
+<section class="ds-section reveal" style="background:#fff;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:44px;flex-wrap:wrap;gap:16px;">
+    <div>
+      <div class="section-tag">Popular Courses</div>
+      <h2 class="section-title">Start Learning Today</h2>
+      <p class="section-sub">Handpicked free courses reviewed and approved by our team.</p>
+    </div>
+    <a href="pages/explore.html" class="btn btn-outline">Explore All Skills →</a>
+  </div>
+  <div class="grid-auto" id="coursesGrid">
+    <div style="text-align:center;grid-column:1/-1;padding:40px;color:var(--muted);">
+      <div class="spin"></div>
+      Loading courses...
+    </div>
+  </div>
+</section>
+
+<!-- ══ PLATFORM STATS DARK ══ -->
+<div class="ds-section-dark reveal" id="platformStats">
+  <div style="position:absolute;width:400px;height:400px;background:rgba(244,63,94,.2);border-radius:50%;filter:blur(80px);top:-100px;left:-80px;animation:blobFloat 10s ease-in-out infinite;"></div>
+  <div style="position:absolute;width:300px;height:300px;background:rgba(99,102,241,.15);border-radius:50%;filter:blur(60px);bottom:-60px;right:-60px;animation:blobFloat 8s ease-in-out infinite reverse;"></div>
+  <div style="position:relative;z-index:1;max-width:1000px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:48px;">
+      <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:900;color:#fff;margin-bottom:10px;">Numbers That Speak For Themselves</h2>
+      <p style="color:rgba(255,255,255,.5);font-size:15px;">Real data from our growing global platform</p>
+    </div>
+    <div class="ps-grid">
+      <div class="ps-card" style="--fill:85%;"><span class="ps-card-icon">📚</span><div class="ps-card-num" id="ps-courses">500+</div><div class="ps-card-lbl">Free Courses</div><div class="ps-card-bar"><div class="ps-card-fill"></div></div></div>
+      <div class="ps-card" style="--fill:92%;"><span class="ps-card-icon">🎓</span><div class="ps-card-num" id="ps-students">10,000+</div><div class="ps-card-lbl">Students Enrolled</div><div class="ps-card-bar"><div class="ps-card-fill"></div></div></div>
+      <div class="ps-card" style="--fill:65%;"><span class="ps-card-icon">👨‍🏫</span><div class="ps-card-num" id="ps-teachers">200+</div><div class="ps-card-lbl">Expert Teachers</div><div class="ps-card-bar"><div class="ps-card-fill"></div></div></div>
+      <div class="ps-card" style="--fill:96%;"><span class="ps-card-icon">🏅</span><div class="ps-card-num" id="ps-certs">1,500+</div><div class="ps-card-lbl">Certificates Issued</div><div class="ps-card-bar"><div class="ps-card-fill"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BECOME A TEACHER ══ -->
+<section class="ds-section-alt reveal">
+  <div class="teach-grid">
+    <div>
+      <div class="section-tag">For Teachers</div>
+      <h2 class="section-title">Share Your Knowledge<br/>With the World</h2>
+      <p class="section-sub">Apply to become a DoorSkill teacher. Create courses, teach students globally, and make a real impact — completely free.</p>
+      <ul style="margin:24px 0;list-style:none;display:flex;flex-direction:column;gap:12px;">
+        <li style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mid);"><span style="color:var(--green);font-size:18px;">✅</span> Free to apply — no fees ever</li>
+        <li style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mid);"><span style="color:var(--green);font-size:18px;">✅</span> Your own teacher dashboard</li>
+        <li style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mid);"><span style="color:var(--green);font-size:18px;">✅</span> Upload videos, PDFs, written lessons</li>
+        <li style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mid);"><span style="color:var(--green);font-size:18px;">✅</span> Reach global learners worldwide</li>
+        <li style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mid);"><span style="color:var(--green);font-size:18px;">✅</span> Quality reviewed before publishing</li>
+      </ul>
+      <a href="auth/teacher-apply.html" class="btn btn-fill btn-lg">Apply to Teach →</a>
+    </div>
+    <div class="teach-mockup">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:16px;">Teacher Dashboard</div>
+      <div class="teach-mockup-row"><span class="tm-icon">📚</span>Python for Beginners<span class="tm-pill" style="background:var(--green-lt);color:#065F46;">Published</span></div>
+      <div class="teach-mockup-row"><span class="tm-icon">🌐</span>Web Dev Bootcamp<span class="tm-pill" style="background:var(--blue-lt);color:var(--blue-dk);">Approved</span></div>
+      <div class="teach-mockup-row"><span class="tm-icon">🎨</span>Graphic Design 101<span class="tm-pill" style="background:var(--yellow-lt);color:#92400E;">Pending</span></div>
+      <div class="teach-mockup-row"><span class="tm-icon">📊</span>Digital Marketing<span class="tm-pill" style="background:var(--green-lt);color:#065F46;">Published</span></div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08);">
+        <div style="font-size:12px;color:rgba(255,255,255,.4);margin-bottom:8px;">This week</div>
+        <div style="display:flex;gap:16px;">
+          <div style="text-align:center;"><div style="font-size:22px;font-weight:800;color:#fff;">1,247</div><div style="font-size:11px;color:rgba(255,255,255,.4);">Students</div></div>
+          <div style="text-align:center;"><div style="font-size:22px;font-weight:800;color:var(--rose-md);">48</div><div style="font-size:11px;color:rgba(255,255,255,.4);">Lessons</div></div>
+          <div style="text-align:center;"><div style="font-size:22px;font-weight:800;color:var(--green);">★4.9</div><div style="font-size:11px;color:rgba(255,255,255,.4);">Rating</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ WHY DOORSKILL ══ -->
+<section class="ds-section reveal" style="background:#fff;">
+  <div style="text-align:center;margin-bottom:44px;">
+    <div class="section-tag">Why DoorSkill</div>
+    <h2 class="section-title">Education Without Barriers</h2>
+    <p class="section-sub" style="margin:10px auto 0;">We believe knowledge should be free and accessible to everyone on the planet.</p>
+  </div>
+  <div class="trust-grid">
+    <div class="trust-card"><div class="trust-icon">🆓</div><div class="trust-title">100% Free Always</div><div class="trust-desc">Every course, lesson, test and certificate is completely free. No hidden fees, no premium plans, no limits.</div></div>
+    <div class="trust-card"><div class="trust-icon">✅</div><div class="trust-title">Team-Reviewed Content</div><div class="trust-desc">Every teacher and every course is reviewed by our team before it goes live. Quality guaranteed.</div></div>
+    <div class="trust-card"><div class="trust-icon">🌍</div><div class="trust-title">Global Access</div><div class="trust-desc">Learn from anywhere in the world. Our platform is available in every country, on any device.</div></div>
+    <div class="trust-card"><div class="trust-icon">🎯</div><div class="trust-title">Practical Learning</div><div class="trust-desc">Real exercises, daily tests, practical assignments and live classes — not just passive watching.</div></div>
+  </div>
+</section>
+
+<!-- ══ LEADERBOARD PREVIEW ══ -->
+<section class="ds-section-alt reveal">
+  <div style="text-align:center;margin-bottom:40px;">
+    <div class="section-tag">Top Learners</div>
+    <h2 class="section-title">🏆 Leaderboard This Week</h2>
+    <p class="section-sub" style="margin:10px auto 0;">Rankings reset every week. Keep learning to climb!</p>
+  </div>
+  <div id="leaderboardPreview" style="max-width:700px;margin:0 auto;">
+    <div class="empty-state"><div class="empty-icon">🏆</div><h3>No Rankings Yet</h3><p>Be the first to earn points! Start learning, complete tests and climb the leaderboard.</p></div>
+  </div>
+  <div style="text-align:center;margin-top:32px;">
+    <a href="pages/leaderboard.html" class="btn btn-outline">View Full Leaderboard →</a>
+  </div>
+</section>
+
+<!-- ══ FINAL CTA ══ -->
+<section class="cta-section reveal">
+  <div class="cta-blob cta-blob-1"></div>
+  <div class="cta-blob cta-blob-2"></div>
+  <h2 style="font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);font-weight:900;color:#fff;position:relative;margin-bottom:12px;">Ready to Start Learning?</h2>
+  <p style="color:rgba(255,255,255,.82);font-size:17px;position:relative;max-width:500px;margin:0 auto 36px;">Join thousands of students already learning on DoorSkill. Completely free, forever.</p>
+  <div class="cta-btns">
+    <a href="auth/signup.html" class="cta-btn-wh">🚀 Start Learning — It's Free</a>
+    <a href="auth/teacher-apply.html" class="cta-btn-ol">🎓 Become a Teacher →</a>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<div class="ds-footer-wave"></div>
+<footer class="ds-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="index.html" class="nav-logo" style="margin-bottom:0;">
+        <img src="assets/logo.png" alt="DoorSkill Logo" style="filter:brightness(0) invert(1);height:34px;">
+        <span class="nav-logo-text" style="color:#fff;">DoorSkill</span>
+      </a>
+      <p>A completely free global learning platform where anyone can learn any skill and share knowledge with the world.</p>
+      <div class="footer-tagline">"Open the Door to Every Skill."<br/>100% Free Learning for Everyone.</div>
+      <div class="footer-social">
+        <a href="#" class="soc-btn" aria-label="Facebook">f</a>
+        <a href="#" class="soc-btn" aria-label="LinkedIn">in</a>
+        <a href="#" class="soc-btn" aria-label="Instagram">ig</a>
+        <a href="#" class="soc-btn" aria-label="YouTube">yt</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="pages/explore.html">All Skills</a></li>
+        <li><a href="pages/category.html?id=technology">Technology</a></li>
+        <li><a href="pages/category.html?id=design">Design & Creative</a></li>
+        <li><a href="pages/category.html?id=business">Business</a></li>
+        <li><a href="pages/category.html?id=languages">Languages</a></li>
+        <li><a href="pages/category.html?id=practical">Practical Skills</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Learning</h4>
+      <ul>
+        <li><a href="dashboard/student.html">Student Dashboard</a></li>
+        <li><a href="dashboard/teacher.html">Teacher Dashboard</a></li>
+        <li><a href="pages/leaderboard.html">Leaderboard</a></li>
+        <li><a href="pages/certificates.html">Certificates</a></li>
+        <li><a href="pages/community.html">Community</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <ul>
+        <li><a href="pages/how-it-works.html">How It Works</a></li>
+        <li><a href="auth/teacher-apply.html">Become a Teacher</a></li>
+        <li><a href="pages/about.html">About Us</a></li>
+        <li><a href="pages/privacy.html">Privacy Policy</a></li>
+        <li><a href="pages/terms.html">Terms & Conditions</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 DoorSkill. Made with ❤️ for learners worldwide.</p>
+    <p>ANYONE CAN LEARN. ANYONE CAN TEACH. <a href="pages/about.html">Our Mission →</a></p>
+  </div>
+</footer>
+
+<!-- ══ SCRIPTS ══ -->
+<script src="assets/shared.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, getDocs, query, orderBy, limit, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const app = initializeApp(DS_FIREBASE_CONFIG);
+const db  = getFirestore(app);
+
+/* ── Stats ── */
+async function loadStats(){
+  try {
+    const [coursesSnap, studentsSnap, teachersSnap, certsSnap] = await Promise.all([
+      getDocs(query(collection(db,'courses'), where('status','==','published'))),
+      getDocs(collection(db,'students')),
+      getDocs(query(collection(db,'teachers'), where('status','==','approved'))),
+      getDocs(collection(db,'certificates')),
+    ]);
+    if(coursesSnap.size>0){ document.getElementById('stat-courses').textContent=coursesSnap.size+'+'; document.getElementById('ps-courses').textContent=coursesSnap.size.toLocaleString()+'+'; }
+    if(studentsSnap.size>0){ document.getElementById('stat-students').textContent=studentsSnap.size.toLocaleString()+'+'; document.getElementById('ps-students').textContent=studentsSnap.size.toLocaleString()+'+'; }
+    if(teachersSnap.size>0){ document.getElementById('stat-teachers').textContent=teachersSnap.size+'+'; document.getElementById('ps-teachers').textContent=teachersSnap.size.toLocaleString()+'+'; }
+    if(certsSnap.size>0){ document.getElementById('ps-certs').textContent=certsSnap.size.toLocaleString()+'+'; }
+  } catch(e){ console.log('Stats using defaults'); }
+}
+loadStats();
+
+/* ── Categories Grid ── */
+const CATEGORIES = [
+  {id:'technology',   name:'Technology',       icon:'💻', color:'#EFF6FF', skills:['Programming','Web Development','AI','Cybersecurity','Data Science']},
+  {id:'design',       name:'Design & Creative', icon:'🎨', color:'#FDF4FF', skills:['Graphic Design','UI/UX Design','Video Editing','Animation','3D Modeling']},
+  {id:'business',     name:'Business',          icon:'💼', color:'#FFFBEB', skills:['Digital Marketing','Entrepreneurship','Freelancing','Accounting','Management']},
+  {id:'languages',    name:'Languages',         icon:'🗣️', color:'#F0FDF4', skills:['English','Arabic','Spanish','Public Speaking','Writing']},
+  {id:'practical',    name:'Practical Skills',  icon:'🛠️', color:'#FFF7ED', skills:['Cooking','Photography','Electrical Skills','Woodworking','Fashion Design']},
+  {id:'professional', name:'Professional Dev',  icon:'📈', color:'#FFF0F5', skills:['Project Management','Leadership','Critical Thinking','Productivity','Career Dev']},
+];
+
+function renderCategories(){
+  const grid = document.getElementById('categoriesGrid');
+  grid.innerHTML = CATEGORIES.map(c=>`
+    <a href="pages/category.html?id=${c.id}" class="cat-card" style="text-align:center;padding:28px 20px;text-decoration:none;color:inherit;display:block;border:1.5px solid var(--border);border-radius:var(--r-lg);transition:all .25s;background:#fff;" onmouseover="this.style.borderColor='var(--rose-md)';this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 40px rgba(244,63,94,.12)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none';this.style.boxShadow='none'">
+      <div class="cat-icon-box" style="background:${c.color};">${c.icon}</div>
+      <div style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;">${c.name}</div>
+      <div class="cat-skills-preview">${c.skills.slice(0,3).join(' · ')}</div>
+      <div style="margin-top:12px;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--rose);">Explore → </div>
+    </a>
+  `).join('');
+}
+renderCategories();
+
+/* ── Featured Courses ── */
+async function loadCourses(){
+  const grid = document.getElementById('coursesGrid');
+  try {
+    const snap = await getDocs(query(collection(db,'courses'), where('status','==','published')));
+    const pubCourses = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.enrolledCount||0)-(a.enrolledCount||0)).slice(0,6);
+    if(pubCourses.length === 0){
+      // Show seed placeholder cards
+      const seeds = [
+        {icon:'🐍',title:'Python for Beginners',cat:'Technology',skill:'Programming',lessons:12,enrolled:450},
+        {icon:'🌐',title:'Web Development Bootcamp',cat:'Technology',skill:'Web Dev',lessons:18,enrolled:380},
+        {icon:'🎨',title:'Graphic Design Fundamentals',cat:'Design',skill:'Graphic Design',lessons:10,enrolled:310},
+        {icon:'📱',title:'Digital Marketing Mastery',cat:'Business',skill:'Marketing',lessons:14,enrolled:520},
+        {icon:'🗣️',title:'English Speaking Confidence',cat:'Languages',skill:'English',lessons:20,enrolled:800},
+        {icon:'🚀',title:'Entrepreneurship 101',cat:'Business',skill:'Entrepreneurship',lessons:8,enrolled:280},
+      ];
+      grid.innerHTML = seeds.map(s=>`
+        <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--r-lg);overflow:hidden;transition:all .25s;cursor:pointer;position:relative;" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 40px rgba(244,63,94,.12)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'" onclick="window.location.href='pages/explore.html'">
+          <div style="height:130px;display:flex;align-items:center;justify-content:center;font-size:52px;background:var(--pink-bg);">${s.icon}</div>
+          <div style="padding:18px;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--rose);margin-bottom:6px;">${s.cat} · ${s.skill}</div>
+            <div style="font-size:15px;font-weight:700;color:var(--dark);margin-bottom:10px;">${s.title}</div>
+            <div style="display:flex;gap:14px;font-size:12px;color:var(--muted);">
+              <span>📖 ${s.lessons} lessons</span>
+              <span>👥 ${s.enrolled}+ enrolled</span>
+            </div>
+          </div>
+          <div style="padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:700;color:var(--green);">🆓 FREE</span>
+            <span style="font-size:13px;font-weight:600;color:var(--rose);">Start Learning →</span>
+          </div>
+        </div>
+      `).join('');
+      return;
+    }
+    let html = '';
+    pubCourses.forEach(c=>{
+      html += `
+        <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--r-lg);overflow:hidden;transition:all .25s;cursor:pointer;" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 40px rgba(244,63,94,.12)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'" onclick="window.location.href='pages/course.html?id=${c.id}'">
+          <div style="height:130px;display:flex;align-items:center;justify-content:center;font-size:52px;background:var(--pink-bg);">${escapeHTML(c.thumbnail||'📚')}</div>
+          <div style="padding:18px;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--rose);margin-bottom:6px;">${escapeHTML(c.skillCategory||'Skill')}</div>
+            <div style="font-size:15px;font-weight:700;color:var(--dark);margin-bottom:10px;">${escapeHTML(c.title)}</div>
+            <div style="display:flex;gap:14px;font-size:12px;color:var(--muted);">
+              <span>📖 ${c.lessonCount||0} lessons</span>
+              <span>👥 ${c.enrolledCount||0} enrolled</span>
+            </div>
+          </div>
+          <div style="padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:700;color:var(--green);">🆓 FREE</span>
+            <span style="font-size:13px;font-weight:600;color:var(--rose);">View Course →</span>
+          </div>
+        </div>`;
+    });
+    grid.innerHTML = html;
+  } catch(e){ grid.innerHTML = '<p style="text-align:center;grid-column:1/-1;color:var(--muted);">Explore our skills to find courses.</p>'; }
+}
+loadCourses();
+
+/* ── Leaderboard Preview ── */
+async function loadLeaderboard(){
+  const container = document.getElementById('leaderboardPreview');
+  try {
+    const snap = await getDocs(query(collection(db,'leaderboard'), where('period','==','weekly')));
+    const rows = snap.docs.map(d=>d.data()).sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,5);
+    if(rows.length===0) return;
+    let html = '<table class="lb-table"><thead><tr><th>#</th><th>Student</th><th>Skill</th><th>Points</th></tr></thead><tbody>';
+    rows.forEach((l, i)=>{
+      const rank = i + 1;
+      const medal = rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':'';
+      html += `<tr><td class="lb-rank">${medal||rank}</td><td style="font-weight:600;">${escapeHTML(l.studentName||'Student')}</td><td><span class="badge">${escapeHTML(l.skillName||'Skill')}</span></td><td style="font-weight:700;color:var(--rose);">⭐ ${l.points||0}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  } catch(e){ /* keep empty state */ }
+}
+loadLeaderboard();
+
+/* ── Stats animation ── */
+const psObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.ps-card').forEach((c,i)=>setTimeout(()=>c.classList.add('anim'),i*150));
+      psObs.disconnect();
+    }
+  });
+},{threshold:.3});
+const psEl = document.getElementById('platformStats');
+if(psEl) psObs.observe(psEl);
+</script>
+<script>
+// Sync nav buttons if logged in
+(function(){
+  const uid = DS.get('uid');
+  const role = DS.get('role');
+  if(uid && role){
+    const dashHref = role === 'admin' ? 'admin.html' : `dashboard/${role}.html`;
+    const btnHtml = `<a href="${dashHref}" class="btn btn-fill btn-sm">My Dashboard</a>`;
+    const navAct = document.querySelector('.ds-nav .nav-actions');
+    const mobAct = document.querySelector('#mobileNav .mob-actions');
+    if(navAct) navAct.innerHTML = btnHtml;
+    if(mobAct) mobAct.innerHTML = btnHtml;
+  }
+})();
+function doHeroSearch(){ const v=document.getElementById('heroSearch').value.trim(); if(v) window.location.href='pages/explore.html?q='+encodeURIComponent(v); else window.location.href='pages/explore.html'; }
+function doSearch(term){ window.location.href='pages/explore.html?q='+encodeURIComponent(term); }
+/* navbar scroll */
+window.addEventListener('scroll',()=>document.getElementById('dsNavbar').classList.toggle('scrolled',window.scrollY>20));
+/* scroll reveal */
+const revObs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('visible');}),{threshold:.07});
+document.querySelectorAll('.reveal').forEach(el=>revObs.observe(el));
+</script>
+</body>
+</html>

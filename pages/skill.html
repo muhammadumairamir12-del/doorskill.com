@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Skill Learning Page — DoorSkill</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" href="../assets/logo.png" type="image/png"/>
+<link rel="stylesheet" href="../assets/shared.css"/>
+<style>
+.skill-hero{padding:116px 5% 56px;background:linear-gradient(135deg,#fff 0%,var(--pink-bg) 50%,var(--rose-lt) 100%);border-bottom:1px solid var(--border);}
+.breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:16px;}
+.breadcrumb a{color:var(--rose);text-decoration:none;font-weight:600;}
+.skill-hero-grid{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div id="navMount"></div>
+
+<section class="skill-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="../index.html">Home</a> / <a href="explore.html">Explore Skills</a> / <span id="crumbSkill">Skill</span></div>
+    <div class="skill-hero-grid">
+      <div style="display:flex;align-items:center;gap:20px;flex:1;min-width:260px;">
+        <div id="skillIcon" style="width:76px;height:76px;border-radius:22px;background:#fff;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;">📚</div>
+        <div>
+          <span class="badge mb-8" id="skillCatBadge">Skill</span>
+          <h1 style="font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;color:var(--dark);margin-bottom:8px;" id="skillTitle">Loading Skill...</h1>
+          <p style="font-size:15px;color:var(--mid);max-width:600px;line-height:1.6;" id="skillDesc">Master this skill for free with video lessons, PDF guides, daily tests, and community discussions.</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-fill btn-lg" id="joinSkillBtn" onclick="joinSkill()">Join Skill — It's Free →</button>
+        <a href="community.html" class="btn btn-outline btn-lg">💬 Ask Community</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ds-section">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:32px;align-items:start;" id="skillLayout">
+      <div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--dark);margin-bottom:18px;">Free Courses for This Skill</h2>
+        <div class="grid-2" id="skillCourses">
+          <div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">📚</div><h3>Loading Courses...</h3></div>
+        </div>
+
+        <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--dark);margin:36px 0 18px;">Daily Tests & Assessments</h2>
+        <div id="skillTests">
+          <div class="empty-state card p-24"><div class="empty-icon">📝</div><h3>Loading Tests...</h3></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card p-24 mb-20">
+          <div style="font-size:16px;font-weight:800;color:var(--dark);margin-bottom:12px;">🏆 Skill Leaderboard (Top 5)</div>
+          <div id="skillLb">
+            <div style="font-size:13px;color:var(--muted);padding:12px 0;">No rankings yet for this skill. Be the first to earn points!</div>
+          </div>
+          <a href="leaderboard.html" class="btn btn-ghost btn-sm btn-full mt-12">View Full Leaderboard →</a>
+        </div>
+
+        <div class="card p-24">
+          <div style="font-size:28px;margin-bottom:8px;">🎓</div>
+          <div style="font-size:16px;font-weight:800;color:var(--dark);margin-bottom:6px;">Teach This Skill</div>
+          <p style="font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:14px;">Are you experienced in <span id="teachSkillName">this skill</span>? Apply to create free courses and help learners globally.</p>
+          <a href="../auth/teacher-apply.html" class="btn btn-outline btn-sm btn-full">Apply to Teach →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footerMount"></div>
+
+<script src="../assets/shared.js"></script>
+<script>
+document.getElementById('navMount').innerHTML = getNavHTML('explore', '../');
+document.getElementById('footerMount').innerHTML = getFooterHTML('../');
+initNavScroll();
+initMobileMenu();
+</script>
+<style>
+@media(max-width:900px){#skillLayout{grid-template-columns:1fr!important;}}
+</style>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, getDoc, getDocs, updateDoc, collection, query, where, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const app = initializeApp(DS_FIREBASE_CONFIG);
+const db  = getFirestore(app);
+
+const params = new URLSearchParams(window.location.search);
+const skillId = params.get('id') || 'programming';
+const rawName = params.get('name');
+
+let resolvedName = rawName || skillId.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+let resolvedIcon = '📚';
+let resolvedCat  = 'Skill';
+
+function findInDefaults() {
+  for (const cat of DS_CATEGORIES) {
+    for (const s of cat.skills) {
+      const slug = s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      if (slug === skillId || s.toLowerCase() === resolvedName.toLowerCase()) {
+        resolvedName = s;
+        resolvedIcon = cat.icon;
+        resolvedCat  = cat.name;
+        return;
+      }
+    }
+  }
+}
+
+async function initSkillPage() {
+  findInDefaults();
+  try {
+    const sSnap = await getDoc(doc(db, 'skills', skillId));
+    if (sSnap.exists()) {
+      const sd = sSnap.data();
+      resolvedName = sd.name || resolvedName;
+      resolvedIcon = sd.icon || resolvedIcon;
+      resolvedCat  = sd.categoryId || resolvedCat;
+      if (sd.description) document.getElementById('skillDesc').textContent = sd.description;
+    }
+  } catch (e) {}
+
+  document.title = `${resolvedName} — DoorSkill`;
+  document.getElementById('crumbSkill').textContent = resolvedName;
+  document.getElementById('skillIcon').textContent = resolvedIcon;
+  document.getElementById('skillCatBadge').textContent = resolvedCat;
+  document.getElementById('skillTitle').textContent = resolvedName;
+  document.getElementById('teachSkillName').textContent = resolvedName;
+
+  // Check if already joined
+  const uid = localStorage.getItem('ds_uid');
+  if (uid && localStorage.getItem('ds_role') === 'student') {
+    try {
+      const stSnap = await getDoc(doc(db, 'students', uid));
+      if (stSnap.exists() && (stSnap.data().enrolledSkills || []).includes(resolvedName)) {
+        const btn = document.getElementById('joinSkillBtn');
+        btn.textContent = '✓ Joined Skill';
+        btn.className = 'btn btn-green btn-lg';
+      }
+    } catch (e) {}
+  }
+
+  // Load courses
+  const cGrid = document.getElementById('skillCourses');
+  try {
+    const cSnap = await getDocs(collection(db, 'courses'));
+    const courses = [];
+    cSnap.forEach(d => {
+      const cd = d.data();
+      const ok = cd.status === 'published';
+      const match = (cd.skillId && cd.skillId.toLowerCase() === skillId.toLowerCase()) ||
+                    (cd.skillName && cd.skillName.toLowerCase() === resolvedName.toLowerCase());
+      if (ok && match) courses.push({ id: d.id, ...cd });
+    });
+    if (courses.length === 0) {
+      cGrid.innerHTML = `<div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">${resolvedIcon}</div><h3>No Courses Published Yet</h3><p>Courses for ${resolvedName} are currently under review or coming soon.</p><a href="explore.html" class="btn btn-outline btn-sm">Explore Other Skills</a></div>`;
+    } else {
+      cGrid.innerHTML = courses.map(c => `
+        <div class="card" style="overflow:hidden;">
+          <div style="height:100px;background:var(--pink-bg);display:flex;align-items:center;justify-content:center;font-size:40px;">${c.thumbnail || resolvedIcon}</div>
+          <div class="p-20">
+            <span class="badge mb-8">${c.difficulty || 'All Levels'}</span>
+            <h3 style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;">${c.title}</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">By ${c.teacherName || 'Instructor'} · ${c.lessonCount || 0} lessons</p>
+            <a href="course.html?id=${c.id}" class="btn btn-fill btn-sm btn-full">View Course →</a>
+          </div>
+        </div>`).join('');
+    }
+  } catch (e) {
+    cGrid.innerHTML = `<div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">📚</div><h3>Courses Coming Soon</h3></div>`;
+  }
+
+  // Load daily tests for this skill
+  const tBox = document.getElementById('skillTests');
+  try {
+    const tSnap = await getDocs(collection(db, 'dailyTests'));
+    const tests = [];
+    tSnap.forEach(d => {
+      const td = d.data();
+      if ((td.skillId || '').toLowerCase() === resolvedName.toLowerCase() || (td.skillId || '').toLowerCase() === skillId.toLowerCase()) {
+        tests.push({ id: d.id, ...td });
+      }
+    });
+    if (tests.length === 0) {
+      tBox.innerHTML = `<div class="empty-state card p-24"><div class="empty-icon">📝</div><h3>No Daily Tests Yet</h3><p>Daily tests for ${resolvedName} will appear here once added by teachers or admins.</p></div>`;
+    } else {
+      tBox.innerHTML = tests.map(t => `
+        <div class="card p-20 mb-12" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <div style="font-weight:700;font-size:15px;color:var(--dark);">${t.title}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">${(t.questions || []).length} questions</div>
+          </div>
+          <a href="../dashboard/student.html#tests" class="btn btn-fill btn-sm">Attempt in Dashboard →</a>
+        </div>`).join('');
+    }
+  } catch (e) {}
+
+  // Load skill leaderboard (real data only)
+  try {
+    const lSnap = await getDocs(query(collection(db, 'leaderboard'), where('skillName', '==', resolvedName)));
+    if (!lSnap.empty) {
+      const top5 = lSnap.docs.map(d => d.data()).sort((a, b) => (b.points || 0) - (a.points || 0)).slice(0, 5);
+      document.getElementById('skillLb').innerHTML = top5.map((l, i) => {
+        const idx = i + 1;
+        const medal = idx === 1 ? '🥇' : idx === 2 ? '🥈' : idx === 3 ? '🥉' : `#${idx}`;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
+          <span>${medal} <strong>${escapeHTML(l.studentName || 'Student')}</strong></span>
+          <span style="color:var(--rose);font-weight:700;">⭐ ${l.points || 0}</span>
+        </div>`;
+      }).join('');
+    }
+  } catch (e) {}
+}
+
+window.joinSkill = async function() {
+  const uid = localStorage.getItem('ds_uid');
+  if (!uid) {
+    window.location.href = '../auth/signup.html';
+    return;
+  }
+  const role = localStorage.getItem('ds_role');
+  if (role !== 'student') {
+    showToast('Switch to a student account to enroll in skills.', 'info');
+    return;
+  }
+  try {
+    await updateDoc(doc(db, 'students', uid), { enrolledSkills: arrayUnion(resolvedName) });
+    const btn = document.getElementById('joinSkillBtn');
+    btn.textContent = '✓ Joined Skill';
+    btn.className = 'btn btn-green btn-lg';
+    showToast(`Joined ${resolvedName}!`, 'success');
+  } catch (e) {
+    showToast('Failed to join skill. Please try again.', 'error');
+  }
+};
+
+initSkillPage();
+</script>
+</body>
+</html>

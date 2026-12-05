@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Explore Skills — DoorSkill</title>
+<meta name="description" content="Explore hundreds of free skills across technology, design, business, languages, practical trades, and professional development."/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" href="../assets/logo.png" type="image/png"/>
+<link rel="stylesheet" href="../assets/shared.css"/>
+<style>
+.explore-hero{padding:116px 5% 56px;background:linear-gradient(135deg,#fff 0%,var(--pink-bg) 50%,var(--rose-lt) 100%);text-align:center;border-bottom:1px solid var(--border);}
+.explore-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,4.5vw,3.1rem);font-weight:900;color:var(--dark);margin-bottom:12px;}
+.explore-hero p{font-size:16px;color:var(--mid);max-width:600px;margin:0 auto 28px;line-height:1.65;}
+.search-bar-lg{max-width:640px;margin:0 auto;display:flex;background:#fff;border:2px solid var(--border);border-radius:16px;padding:6px;box-shadow:var(--shadow);transition:border-color .2s;}
+.search-bar-lg:focus-within{border-color:var(--rose);}
+.search-bar-lg input{flex:1;border:none;outline:none;padding:12px 16px;font-size:15px;font-family:inherit;color:var(--dark);background:transparent;}
+.filter-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:24px;}
+.fpill{padding:8px 18px;border-radius:999px;border:1.5px solid var(--border);background:#fff;color:var(--mid);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit;}
+.fpill:hover{border-color:var(--rose-md);color:var(--rose);}
+.fpill.active{background:var(--rose);border-color:var(--rose);color:#fff;box-shadow:0 4px 12px rgba(244,63,94,.28);}
+.skill-box{background:#fff;border:1.5px solid var(--border);border-radius:var(--r-lg);padding:22px;display:flex;flex-direction:column;justify-content:space-between;transition:all .25s;}
+.skill-box:hover{transform:translateY(-4px);border-color:var(--rose-md);box-shadow:var(--shadow);}
+.skill-box-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.skill-ico{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.skill-title{font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;}
+.skill-desc{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:16px;}
+.skill-foot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div id="navMount"></div>
+
+<section class="explore-hero">
+  <div class="section-tag">🌍 100% Free Global Learning</div>
+  <h1>Explore All Skills</h1>
+  <p>Search any skill, filter by category, and start learning immediately at zero cost.</p>
+  <div class="search-bar-lg">
+    <input type="text" id="skillSearch" placeholder="Search skills (e.g. Web Development, AI, Cooking, English...)" oninput="applyFilters()"/>
+    <button class="btn btn-fill" onclick="applyFilters()">Search</button>
+  </div>
+  <div class="filter-pills" id="catPills"></div>
+</section>
+
+<section class="ds-section">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+      <div style="font-size:14px;color:var(--mid);font-weight:600;" id="resultsCount">Loading skills...</div>
+      <a href="categories.html" class="btn btn-outline btn-sm">Browse by Category →</a>
+    </div>
+    <div class="grid-auto" id="skillsGrid"></div>
+  </div>
+</section>
+
+<div id="footerMount"></div>
+
+<script src="../assets/shared.js"></script>
+<script>
+document.getElementById('navMount').innerHTML = getNavHTML('explore', '../');
+document.getElementById('footerMount').innerHTML = getFooterHTML('../');
+initNavScroll();
+initMobileMenu();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const app = initializeApp(DS_FIREBASE_CONFIG);
+const db  = getFirestore(app);
+
+const params = new URLSearchParams(window.location.search);
+let activeCat = params.get('cat') || 'all';
+const initQ = params.get('q') || '';
+if (initQ) document.getElementById('skillSearch').value = initQ;
+
+let allCategories = DS_CATEGORIES.map(c => ({ ...c }));
+let allSkills = [];
+
+// Seed from DS_CATEGORIES
+function buildDefaultSkills() {
+  const list = [];
+  DS_CATEGORIES.forEach(cat => {
+    cat.skills.forEach(name => {
+      list.push({
+        id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        name,
+        categoryId: cat.id,
+        categoryName: cat.name,
+        icon: cat.icon,
+        color: cat.color,
+        description: `Learn ${name} with free courses, practical exercises, daily tests, and community support.`,
+        courseCount: 0,
+        enrolledCount: 0
+      });
+    });
+  });
+  return list;
+}
+
+async function initExplore() {
+  allSkills = buildDefaultSkills();
+  renderPills();
+  window.applyFilters();
+  try {
+    // Load dynamic categories added via admin
+    const catSnap = await getDocs(collection(db, 'categories'));
+    catSnap.forEach(d => {
+      const cd = d.data();
+      const idx = allCategories.findIndex(c => c.id === d.id || c.name.toLowerCase() === (cd.name || '').toLowerCase());
+      if (idx === -1 && cd.name) {
+        allCategories.push({ id: d.id, name: cd.name, icon: cd.icon || '📚', color: '#FFF0F5', skills: [] });
+      }
+    });
+
+    // Load dynamic skills added via admin
+    const skillSnap = await getDocs(collection(db, 'skills'));
+    skillSnap.forEach(d => {
+      const sd = d.data();
+      const cat = allCategories.find(c => c.id === sd.categoryId || c.name === sd.categoryId) || allCategories[0];
+      const existing = allSkills.findIndex(s => s.id === d.id || s.name.toLowerCase() === (sd.name || '').toLowerCase());
+      const entry = {
+        id: d.id,
+        name: sd.name || d.id,
+        categoryId: sd.categoryId || cat.id,
+        categoryName: cat.name,
+        icon: sd.icon || cat.icon || '📚',
+        color: cat.color || '#FFF0F5',
+        description: sd.description || `Master ${sd.name} through free lessons, practical projects, and daily tests.`,
+        courseCount: sd.courseCount || 0,
+        enrolledCount: sd.enrolledCount || 0
+      };
+      if (existing >= 0) allSkills[existing] = { ...allSkills[existing], ...entry };
+      else allSkills.push(entry);
+    });
+
+    // Count published courses per skill
+    const cSnap = await getDocs(collection(db, 'courses'));
+    cSnap.forEach(d => {
+      const cd = d.data();
+      if (cd.status !== 'published') return;
+      const target = allSkills.find(s => s.id === cd.skillId || s.name.toLowerCase() === (cd.skillName || '').toLowerCase());
+      if (target) {
+        target.courseCount = (target.courseCount || 0) + 1;
+        target.enrolledCount = (target.enrolledCount || 0) + (cd.enrolledCount || 0);
+      }
+    });
+  } catch (e) {
+    console.log('Using default catalog', e);
+  }
+
+  renderPills();
+  window.applyFilters();
+}
+
+function renderPills() {
+  const pills = [{ id: 'all', name: 'All Categories', icon: '✨' }, ...allCategories];
+  document.getElementById('catPills').innerHTML = pills.map(c =>
+    `<button class="fpill ${activeCat === c.id ? 'active' : ''}" onclick="setCat('${c.id}')">${c.icon} ${c.name}</button>`
+  ).join('');
+}
+
+window.setCat = function(id) {
+  activeCat = id;
+  renderPills();
+  window.applyFilters();
+};
+
+window.applyFilters = function() {
+  const q = document.getElementById('skillSearch').value.trim().toLowerCase();
+  const filtered = allSkills.filter(s => {
+    const matchCat = activeCat === 'all' || s.categoryId === activeCat || (s.categoryName || '').toLowerCase() === activeCat.toLowerCase();
+    const matchQ = !q || s.name.toLowerCase().includes(q) || (s.description || '').toLowerCase().includes(q) || (s.categoryName || '').toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  document.getElementById('resultsCount').textContent = `Showing ${filtered.length} skill${filtered.length === 1 ? '' : 's'}`;
+  const grid = document.getElementById('skillsGrid');
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty-state card p-28" style="grid-column:1/-1;">
+      <div class="empty-icon">🔍</div>
+      <h3>No matching skills found</h3>
+      <p>Try another keyword or reset your category filter.</p>
+      <button class="btn btn-fill btn-sm" onclick="document.getElementById('skillSearch').value='';setCat('all')">Reset Filters</button>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(s => `
+    <div class="skill-box">
+      <div>
+        <div class="skill-box-top">
+          <div class="skill-ico" style="background:${s.color};">${s.icon}</div>
+          <span class="badge">${s.categoryName}</span>
+        </div>
+        <div class="skill-title">${s.name}</div>
+        <div class="skill-desc">${s.description}</div>
+      </div>
+      <div>
+        <div class="skill-foot">
+          <span>📚 ${s.courseCount || 0} courses</span>
+          <span>🆓 Free</span>
+        </div>
+        <a href="skill.html?id=${encodeURIComponent(s.id)}&name=${encodeURIComponent(s.name)}" class="btn btn-outline btn-sm btn-full" style="margin-top:12px;">Start Learning →</a>
+      </div>
+    </div>`).join('');
+};
+
+initExplore();
+</script>
+</body>
+</html>

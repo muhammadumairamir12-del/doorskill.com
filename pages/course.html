@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Course Details — DoorSkill</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" href="../assets/logo.png" type="image/png"/>
+<link rel="stylesheet" href="../assets/shared.css"/>
+<style>
+.course-hero{padding:116px 5% 56px;background:linear-gradient(135deg,#fff 0%,var(--pink-bg) 50%,var(--rose-lt) 100%);border-bottom:1px solid var(--border);}
+.course-grid{display:grid;grid-template-columns:2fr 1fr;gap:32px;align-items:start;}
+.syllabus-item{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);gap:12px;}
+.syllabus-item:last-child{border-bottom:none;}
+@media(max-width:900px){.course-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div id="navMount"></div>
+
+<section class="course-hero">
+  <div class="container">
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:16px;">
+      <a href="../index.html" style="color:var(--rose);text-decoration:none;font-weight:600;">Home</a> /
+      <a href="explore.html" style="color:var(--rose);text-decoration:none;font-weight:600;">Explore Skills</a> /
+      <span id="cCrumb">Course</span>
+    </div>
+    <div class="course-grid">
+      <div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <span class="badge" id="cCatBadge">Category</span>
+          <span class="status-pill pill-published">🆓 100% Free</span>
+          <span class="badge" id="cLevelBadge">Beginner</span>
+        </div>
+        <h1 style="font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.7rem);font-weight:900;color:var(--dark);margin-bottom:12px;" id="cTitle">Loading Course...</h1>
+        <p style="font-size:16px;color:var(--mid);line-height:1.65;margin-bottom:20px;" id="cDesc"></p>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--mid);font-weight:600;">
+          <span>👨‍🏫 <span id="cTeacher">Instructor</span></span>
+          <span>📖 <span id="cLessonCount">0</span> Lessons</span>
+          <span>⏱️ <span id="cDuration">Self-paced</span></span>
+          <span>👥 <span id="cEnrolled">0</span> Students</span>
+        </div>
+      </div>
+
+      <div class="card p-28" style="text-align:center;">
+        <div style="font-size:58px;margin-bottom:12px;" id="cThumb">📚</div>
+        <div style="font-size:22px;font-weight:900;color:var(--green);margin-bottom:4px;">FREE</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:18px;">Full lifetime access + Certificate</div>
+        <button class="btn btn-fill btn-full btn-lg" id="enrollBtn" onclick="enrollAndStart()">Enroll Free & Start Learning →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ds-section">
+  <div class="container">
+    <div class="course-grid">
+      <div>
+        <div class="card p-24 mb-24" id="outcomesBox" style="display:none;">
+          <h2 style="font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--dark);margin-bottom:14px;">What You Will Learn</h2>
+          <ul id="outcomesList" style="list-style:none;display:grid;gap:10px;"></ul>
+        </div>
+
+        <h2 style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--dark);margin-bottom:16px;">Course Curriculum</h2>
+        <div class="card" style="overflow:hidden;" id="syllabusList">
+          <div class="empty-state p-24"><div class="empty-icon">📖</div><h3>Loading Lessons...</h3></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card p-24">
+          <div style="font-size:12px;font-weight:700;color:var(--rose);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">About the Teacher</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <div id="tAvatar" style="width:48px;height:48px;border-radius:50%;background:var(--indigo);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;">T</div>
+            <div>
+              <div style="font-weight:700;font-size:15px;color:var(--dark);" id="tName">DoorSkill Teacher</div>
+              <div style="font-size:12px;color:var(--green);font-weight:600;">✓ Verified Instructor</div>
+            </div>
+          </div>
+          <p style="font-size:13px;color:var(--mid);line-height:1.6;" id="tBio">Approved DoorSkill instructor sharing practical skills free with global learners.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footerMount"></div>
+
+<script src="../assets/shared.js"></script>
+<script>
+document.getElementById('navMount').innerHTML = getNavHTML('explore', '../');
+document.getElementById('footerMount').innerHTML = getFooterHTML('../');
+initNavScroll();
+initMobileMenu();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, serverTimestamp, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const app = initializeApp(DS_FIREBASE_CONFIG);
+const db  = getFirestore(app);
+
+const params = new URLSearchParams(window.location.search);
+const courseId = params.get('id');
+let courseData = null;
+
+async function loadCourse() {
+  if (!courseId) {
+    document.getElementById('cTitle').textContent = 'Course Not Found';
+    return;
+  }
+  try {
+    const cSnap = await getDoc(doc(db, 'courses', courseId));
+    if (!cSnap.exists()) {
+      document.getElementById('cTitle').textContent = 'Course Not Found';
+      document.getElementById('cDesc').textContent = 'This course could not be found.';
+      return;
+    }
+    courseData = { id: cSnap.id, ...cSnap.data() };
+    const uid = localStorage.getItem('ds_uid');
+    const role = localStorage.getItem('ds_role');
+    if (courseData.status !== 'published' && courseData.teacherId !== uid && role !== 'admin') {
+      document.getElementById('cTitle').textContent = 'Course Under Review';
+      document.getElementById('cDesc').textContent = 'This course has not been published yet. Please check back later or explore other published courses.';
+      document.getElementById('enrollBtn').style.display = 'none';
+      document.getElementById('syllabusList').innerHTML = '<div class="empty-state p-24"><div class="empty-icon">🔒</div><h3>Not Publicly Available</h3><p>Only published courses reviewed by the DoorSkill team are open for enrollment.</p><a href="explore.html" class="btn btn-fill btn-sm">Explore Published Skills</a></div>';
+      return;
+    }
+    document.title = `${courseData.title} — DoorSkill`;
+    document.getElementById('cCrumb').textContent = courseData.title;
+    document.getElementById('cCatBadge').textContent = courseData.skillName || courseData.skillCategory || 'Course';
+    document.getElementById('cLevelBadge').textContent = courseData.difficulty || 'Beginner';
+    document.getElementById('cTitle').textContent = courseData.title;
+    document.getElementById('cDesc').textContent = courseData.description || '';
+    document.getElementById('cTeacher').textContent = courseData.teacherName || 'Instructor';
+    document.getElementById('cLessonCount').textContent = courseData.lessonCount || 0;
+    document.getElementById('cDuration').textContent = courseData.estimatedDuration || 'Self-paced';
+    document.getElementById('cEnrolled').textContent = courseData.enrolledCount || 0;
+    document.getElementById('cThumb').textContent = courseData.thumbnail || '📚';
+    document.getElementById('tName').textContent = courseData.teacherName || 'DoorSkill Teacher';
+    const initials = (courseData.teacherName || 'T').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    document.getElementById('tAvatar').textContent = initials;
+
+    if (courseData.outcomes && courseData.outcomes.length > 0) {
+      document.getElementById('outcomesBox').style.display = 'block';
+      document.getElementById('outcomesList').innerHTML = courseData.outcomes.map(o => `<li style="font-size:14px;color:var(--mid);">✅ ${o}</li>`).join('');
+    }
+
+    if (courseData.teacherId) {
+      try {
+        const tSnap = await getDoc(doc(db, 'teachers', courseData.teacherId));
+        if (tSnap.exists() && tSnap.data().bio) {
+          document.getElementById('tBio').textContent = tSnap.data().bio;
+        }
+      } catch (e) {}
+    }
+
+    // Load lessons titles
+    const lSnap = await getDocs(query(collection(db, 'lessons'), where('courseId', '==', courseId)));
+    const lessons = [];
+    lSnap.forEach(d => lessons.push({ id: d.id, ...d.data() }));
+    lessons.sort((a, b) => (a.order || 0) - (b.order || 0));
+    document.getElementById('cLessonCount').textContent = lessons.length || courseData.lessonCount || 0;
+
+    if (lessons.length === 0) {
+      document.getElementById('syllabusList').innerHTML = '<div class="empty-state p-24"><div class="empty-icon">📖</div><h3>Lessons Coming Soon</h3><p>The teacher is finalizing lessons for this course.</p></div>';
+    } else {
+      const icons = { video: '📹', pdf: '📄', text: '📝', quiz: '🎯' };
+      document.getElementById('syllabusList').innerHTML = lessons.map((l, idx) => `
+        <div class="syllabus-item">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="width:28px;height:28px;border-radius:50%;background:var(--pink-bg);color:var(--rose);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;">${idx + 1}</span>
+            <div>
+              <div style="font-weight:600;font-size:14px;color:var(--dark);">${l.title}</div>
+              <div style="font-size:12px;color:var(--muted);">${icons[l.type] || '📖'} ${(l.type || 'lesson').toUpperCase()}</div>
+            </div>
+          </div>
+          <span style="font-size:12px;color:var(--muted);font-weight:600;">${l.duration ? l.duration + ' min' : 'Free'}</span>
+        </div>`).join('');
+    }
+
+    // Check enrollment
+    if (uid) {
+      const eSnap = await getDoc(doc(db, 'enrollments', `${uid}_${courseId}`));
+      if (eSnap.exists()) {
+        document.getElementById('enrollBtn').textContent = 'Continue Learning →';
+      }
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+window.enrollAndStart = async function() {
+  const uid = localStorage.getItem('ds_uid');
+  if (!uid) {
+    window.location.href = '../auth/signup.html';
+    return;
+  }
+  const btn = document.getElementById('enrollBtn');
+  btn.disabled = true;
+  btn.textContent = 'Opening Course...';
+  try {
+    const enrollRef = doc(db, 'enrollments', `${uid}_${courseId}`);
+    const eSnap = await getDoc(enrollRef);
+    if (!eSnap.exists()) {
+      await setDoc(enrollRef, {
+        studentId: uid,
+        studentName: localStorage.getItem('ds_name') || 'Student',
+        courseId,
+        skillId: courseData?.skillName || courseData?.skillId || '',
+        enrolledAt: serverTimestamp(),
+        lastAccessed: serverTimestamp(),
+        completedLessons: [],
+        progressPercent: 0
+      });
+      await updateDoc(doc(db, 'courses', courseId), { enrolledCount: increment(1) }).catch(() => {});
+      if (courseData?.skillName) {
+        await updateDoc(doc(db, 'students', uid), { enrolledSkills: arrayUnion(courseData.skillName) }).catch(() => {});
+      }
+    }
+    window.location.href = `../dashboard/learning.html?course=${courseId}`;
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = 'Enroll Free & Start Learning →';
+    showToast('Could not enroll. Please try again.', 'error');
+  }
+};
+
+loadCourse();
+</script>
+</body>
+</html>

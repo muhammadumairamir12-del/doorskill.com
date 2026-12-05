@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Learning Workspace — DoorSkill</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" href="../assets/logo.png" type="image/png"/>
+<link rel="stylesheet" href="../assets/shared.css"/>
+<style>
+body{background:var(--cream);min-height:100vh;display:flex;flex-direction:column;}
+.learn-topbar{position:fixed;top:0;left:0;right:0;height:62px;background:#fff;border-bottom:1.5px solid var(--border);z-index:300;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:12px;}
+.lt-left{display:flex;align-items:center;gap:12px;min-width:0;}
+.lt-course{font-size:15px;font-weight:700;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lt-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.lt-progress-pill{background:var(--rose-lt);color:var(--rose);font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;white-space:nowrap;}
+.learn-shell{display:flex;margin-top:62px;min-height:calc(100vh - 62px);}
+.learn-sidebar{width:300px;background:#fff;border-right:1.5px solid var(--border);display:flex;flex-direction:column;position:fixed;top:62px;left:0;bottom:0;z-index:200;transition:transform .3s;overflow-y:auto;}
+.ls-head{padding:18px 20px;border-bottom:1px solid var(--border);background:var(--pink-bg);}
+.ls-list{padding:10px;flex:1;}
+.lesson-item{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:12px;cursor:pointer;transition:all .2s;margin-bottom:4px;border:1.5px solid transparent;}
+.lesson-item:hover{background:var(--pink-bg);}
+.lesson-item.active{background:var(--rose-lt);border-color:rgba(244,63,94,.25);}
+.lesson-item .li-check{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:1px;background:#fff;}
+.lesson-item.done .li-check{background:var(--green);border-color:var(--green);color:#fff;}
+.lesson-item.active .li-check{border-color:var(--rose);}
+.li-title{font-size:13px;font-weight:600;color:var(--dark);line-height:1.4;}
+.li-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+.learn-main{flex:1;margin-left:300px;display:flex;flex-direction:column;min-width:0;transition:margin .3s;}
+.learn-main.notes-open{margin-right:320px;}
+.learn-stage{flex:1;padding:28px 32px;max-width:960px;width:100%;margin:0 auto;}
+.lesson-header{margin-bottom:20px;}
+.lesson-badge-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+.lesson-title-h1{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,3vw,2rem);font-weight:900;color:var(--dark);line-height:1.25;}
+.video-frame{position:relative;width:100%;padding-top:56.25%;background:#0F0610;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);margin-bottom:24px;}
+.video-frame iframe,.video-frame video{position:absolute;inset:0;width:100%;height:100%;border:none;}
+.pdf-frame{width:100%;height:620px;border:1.5px solid var(--border);border-radius:var(--r-lg);background:#fff;margin-bottom:16px;}
+.text-article{background:#fff;border:1.5px solid var(--border);border-radius:var(--r-xl);padding:32px;font-size:15px;line-height:1.85;color:var(--dark);box-shadow:0 4px 20px rgba(244,63,94,.04);white-space:pre-wrap;}
+.quiz-box{background:#fff;border:1.5px solid var(--border);border-radius:var(--r-xl);padding:28px;}
+.quiz-opt{display:flex;align-items:center;gap:12px;padding:12px 16px;border:2px solid var(--border);border-radius:12px;cursor:pointer;margin-bottom:8px;font-size:14px;font-weight:500;transition:all .2s;}
+.quiz-opt:hover{border-color:var(--rose-md);background:var(--pink-bg);}
+.quiz-opt.selected{border-color:var(--rose);background:var(--rose-lt);}
+.learn-bottom{background:#fff;border-top:1.5px solid var(--border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;bottom:0;z-index:100;}
+.notes-panel{width:320px;background:#fff;border-left:1.5px solid var(--border);position:fixed;top:62px;right:0;bottom:0;z-index:200;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s;}
+.notes-panel.open{transform:translateX(0);}
+.notes-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--pink-bg);}
+.notes-body{flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.notes-textarea{flex:1;width:100%;padding:14px;border:1.5px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.6;resize:none;outline:none;}
+.notes-textarea:focus{border-color:var(--rose);}
+.mob-cur-btn{display:none;}
+.cur-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:190;}
+.cur-overlay.show{display:block;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(26,10,20,.55);backdrop-filter:blur(4px);z-index:2000;align-items:center;justify-content:center;padding:20px;}
+.modal-bg.open{display:flex;}
+.modal-card{background:#fff;border-radius:var(--r-xl);max-width:460px;width:100%;padding:36px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.22);}
+@media(max-width:1100px){
+  .learn-main.notes-open{margin-right:0;}
+}
+@media(max-width:900px){
+  .learn-sidebar{transform:translateX(-100%);}
+  .learn-sidebar.open{transform:translateX(0);}
+  .learn-main{margin-left:0;}
+  .mob-cur-btn{display:inline-flex;}
+  .learn-stage{padding:20px 16px;}
+  .learn-bottom{padding:12px 16px;}
+  .notes-panel{width:100%;max-width:340px;}
+}
+</style>
+</head>
+<body>
+<div id="dsLoadOverlay" class="load-overlay"><div class="load-card"><div class="load-spinner"></div><div class="load-title" id="dsLoadTitle">Loading Lesson...</div><div class="load-sub" id="dsLoadSub">Preparing your workspace</div></div></div>
+
+<div class="cur-overlay" id="curOverlay" onclick="toggleCurriculum()"></div>
+
+<header class="learn-topbar">
+  <div class="lt-left">
+    <button class="btn btn-ghost btn-sm mob-cur-btn" onclick="toggleCurriculum()">☰ Lessons</button>
+    <a href="student.html" class="btn btn-ghost btn-sm">← Dashboard</a>
+    <div style="width:1px;height:22px;background:var(--border);"></div>
+    <div class="lt-course" id="topCourseTitle">Loading Course...</div>
+  </div>
+  <div class="lt-right">
+    <span class="lt-progress-pill" id="topProgressPill">0% Complete</span>
+    <button class="btn btn-outline btn-sm" onclick="toggleNotes()">📝 Notes</button>
+  </div>
+</header>
+
+<div class="learn-shell">
+  <aside class="learn-sidebar" id="learnSidebar">
+    <div class="ls-head">
+      <div style="font-size:12px;font-weight:700;color:var(--rose);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Course Progress</div>
+      <div class="progress-bar mb-8"><div class="progress-fill" id="sideProgressBar" style="width:0%;"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mid);font-weight:600;">
+        <span id="sideCompletedTxt">0 / 0 lessons</span>
+        <span id="sidePctTxt">0%</span>
+      </div>
+    </div>
+    <div class="ls-list" id="curriculumList">
+      <div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;">Loading lessons...</div>
+    </div>
+  </aside>
+
+  <main class="learn-main" id="learnMain">
+    <div class="learn-stage" id="learnStage">
+      <div class="empty-state card p-28">
+        <div class="empty-icon">📖</div>
+        <h3>Loading Course Content...</h3>
+        <p>Please wait while we fetch your lessons.</p>
+      </div>
+    </div>
+
+    <div class="learn-bottom" id="learnBottom" style="display:none;">
+      <button class="btn btn-ghost" id="prevLessonBtn" onclick="goStep(-1)">← Previous Lesson</button>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span style="font-size:13px;font-weight:600;color:var(--muted);" id="lessonIndicator">Lesson 1 of 1</span>
+        <button class="btn btn-green" id="completeBtn" onclick="toggleLessonComplete()">✓ Mark Complete</button>
+      </div>
+      <button class="btn btn-fill" id="nextLessonBtn" onclick="goStep(1)">Next Lesson →</button>
+    </div>
+  </main>
+
+  <aside class="notes-panel" id="notesPanel">
+    <div class="notes-head">
+      <div>
+        <div style="font-size:14px;font-weight:800;color:var(--dark);">📝 My Lesson Notes</div>
+        <div style="font-size:11px;color:var(--muted);" id="notesLessonLabel">Saved privately to your account</div>
+      </div>
+      <button onclick="toggleNotes()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted);">✕</button>
+    </div>
+    <div class="notes-body">
+      <textarea class="notes-textarea" id="notesInput" placeholder="Write key takeaways, code snippets, or questions to revisit later..."></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;color:var(--muted);" id="notesSaveStatus">Not saved yet</span>
+        <button class="btn btn-fill btn-sm" onclick="saveNotes()">Save Notes</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="modal-bg" id="certModal">
+  <div class="modal-card">
+    <div style="font-size:64px;margin-bottom:14px;">🎉</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:var(--dark);margin-bottom:10px;">Course Completed!</h2>
+    <p style="font-size:14px;color:var(--mid);line-height:1.65;margin-bottom:20px;">Congratulations! You completed all lessons in <strong id="modalCourseName">this course</strong>. Your certificate has been issued to your dashboard!</p>
+    <div style="background:var(--green-lt);color:#065F46;padding:12px 16px;border-radius:12px;font-size:13px;font-weight:700;margin-bottom:24px;" id="modalCertCode">Certificate Issued ✓</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <a href="student.html#certificates" class="btn btn-fill">View Certificate →</a>
+      <button class="btn btn-ghost" onclick="document.getElementById('certModal').classList.remove('open')">Keep Reviewing</button>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/shared.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, serverTimestamp, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const app  = initializeApp(DS_FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+const params = new URLSearchParams(window.location.search);
+const courseId = params.get('course');
+let targetLessonId = params.get('lesson');
+
+let currentUID = null;
+let studentName = localStorage.getItem('ds_name') || 'Student';
+let courseData = null;
+let lessons = [];
+let completedLessons = [];
+let enrollmentDocId = null;
+let activeIndex = 0;
+let lessonQuizAnswers = {};
+
+onAuthStateChanged(auth, async user => {
+  const uid = user ? user.uid : localStorage.getItem('ds_uid');
+  if (!uid) {
+    window.location.href = '../auth/login.html?redirect=../dashboard/learning.html';
+    return;
+  }
+  currentUID = uid;
+  if (!courseId) {
+    renderError('No course selected', 'Please select a course from your dashboard or Explore Skills.');
+    return;
+  }
+  await initWorkspace();
+});
+
+async function initWorkspace() {
+  showLoad('Loading Course...', 'Fetching lessons and progress');
+  try {
+    const cSnap = await getDoc(doc(db, 'courses', courseId));
+    if (!cSnap.exists()) {
+      hideLoad();
+      renderError('Course Not Found', 'This course does not exist or has been removed.');
+      return;
+    }
+    courseData = { id: cSnap.id, ...cSnap.data() };
+    const role = localStorage.getItem('ds_role');
+    if (courseData.status !== 'published' && courseData.teacherId !== currentUID && role !== 'admin') {
+      hideLoad();
+      renderError('Course Under Review', 'This course is not published yet. Please check back once reviewed by our team.');
+      return;
+    }
+    document.getElementById('topCourseTitle').textContent = courseData.title || 'Course';
+    document.title = `${courseData.title || 'Learning'} — DoorSkill`;
+
+    enrollmentDocId = `${currentUID}_${courseId}`;
+    let eSnap = await getDoc(doc(db, 'enrollments', enrollmentDocId));
+    if (!eSnap.exists()) {
+      const qSnap = await getDocs(query(collection(db, 'enrollments'), where('studentId', '==', currentUID), where('courseId', '==', courseId)));
+      if (!qSnap.empty) {
+        enrollmentDocId = qSnap.docs[0].id;
+        eSnap = qSnap.docs[0];
+      } else {
+        const role = localStorage.getItem('ds_role');
+        if (role === 'student' || !role) {
+          await setDoc(doc(db, 'enrollments', enrollmentDocId), {
+            studentId: currentUID,
+            studentName,
+            courseId,
+            skillId: courseData.skillName || courseData.skillId || '',
+            enrolledAt: serverTimestamp(),
+            lastAccessed: serverTimestamp(),
+            completedLessons: [],
+            progressPercent: 0
+          });
+          await updateDoc(doc(db, 'courses', courseId), { enrolledCount: increment(1) }).catch(() => {});
+          if (courseData.skillName) {
+            await updateDoc(doc(db, 'students', currentUID), { enrolledSkills: arrayUnion(courseData.skillName) }).catch(() => {});
+          }
+          eSnap = await getDoc(doc(db, 'enrollments', enrollmentDocId));
+        }
+      }
+    }
+    if (eSnap && eSnap.exists()) {
+      completedLessons = eSnap.data().completedLessons || [];
+      await updateDoc(doc(db, 'enrollments', enrollmentDocId), { lastAccessed: serverTimestamp() }).catch(() => {});
+    }
+
+    const lSnap = await getDocs(query(collection(db, 'lessons'), where('courseId', '==', courseId)));
+    lessons = [];
+    lSnap.forEach(d => lessons.push({ id: d.id, ...d.data() }));
+    lessons.sort((a, b) => (a.order || 0) - (b.order || 0));
+
+    hideLoad();
+    if (lessons.length === 0) {
+      document.getElementById('curriculumList').innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;">No lessons published in this course yet.</div>';
+      renderError('No Lessons Available Yet', 'The teacher is still preparing lessons for this course. Please check back soon!');
+      return;
+    }
+
+    if (targetLessonId) {
+      const idx = lessons.findIndex(l => l.id === targetLessonId);
+      activeIndex = idx >= 0 ? idx : 0;
+    } else {
+      const firstIncomplete = lessons.findIndex(l => !completedLessons.includes(l.id));
+      activeIndex = firstIncomplete >= 0 ? firstIncomplete : 0;
+    }
+
+    renderCurriculum();
+    renderActiveLesson();
+  } catch (err) {
+    hideLoad();
+    console.error(err);
+    renderError('Unable to Load Workspace', err.message || 'Please check your connection and try again.');
+  }
+}
+
+function renderError(title, msg) {
+  document.getElementById('learnBottom').style.display = 'none';
+  document.getElementById('learnStage').innerHTML = `
+    <div class="empty-state card p-28">
+      <div class="empty-icon">📚</div>
+      <h3>${title}</h3>
+      <p>${msg}</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a href="student.html" class="btn btn-fill btn-sm">Back to Dashboard</a>
+        <a href="../pages/explore.html" class="btn btn-outline btn-sm">Explore Skills</a>
+      </div>
+    </div>`;
+}
+
+function updateProgressUI() {
+  const total = lessons.length;
+  const doneCount = lessons.filter(l => completedLessons.includes(l.id)).length;
+  const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+  document.getElementById('topProgressPill').textContent = `${pct}% Complete`;
+  document.getElementById('sideProgressBar').style.width = `${pct}%`;
+  document.getElementById('sideCompletedTxt').textContent = `${doneCount} / ${total} lessons`;
+  document.getElementById('sidePctTxt').textContent = `${pct}%`;
+  return pct;
+}
+
+function renderCurriculum() {
+  updateProgressUI();
+  const typeIcons = { video: '📹', pdf: '📄', text: '📝', quiz: '🎯' };
+  document.getElementById('curriculumList').innerHTML = lessons.map((l, idx) => {
+    const isDone = completedLessons.includes(l.id);
+    const isActive = idx === activeIndex;
+    return `
+      <div class="lesson-item ${isDone ? 'done' : ''} ${isActive ? 'active' : ''}" onclick="selectLesson(${idx})">
+        <div class="li-check">${isDone ? '✓' : idx + 1}</div>
+        <div style="min-width:0;flex:1;">
+          <div class="li-title">${escapeHTML(l.title || 'Untitled Lesson')}</div>
+          <div class="li-meta">${typeIcons[l.type] || '📖'} ${(l.type || 'lesson').toUpperCase()} ${l.duration ? '· ' + l.duration + ' min' : ''}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+window.selectLesson = function(idx) {
+  activeIndex = idx;
+  renderCurriculum();
+  renderActiveLesson();
+  if (window.innerWidth <= 900) {
+    document.getElementById('learnSidebar').classList.remove('open');
+    document.getElementById('curOverlay').classList.remove('show');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.goStep = function(dir) {
+  const next = activeIndex + dir;
+  if (next >= 0 && next < lessons.length) {
+    selectLesson(next);
+  }
+};
+
+function parseVideoEmbed(url) {
+  if (!url) return null;
+  const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if (ytMatch) return { kind: 'iframe', src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0` };
+  const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vimeoMatch) return { kind: 'iframe', src: `https://player.vimeo.com/video/${vimeoMatch[1]}` };
+  if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) return { kind: 'video', src: url };
+  return { kind: 'iframe', src: url };
+}
+
+function extractContent(lesson) {
+  const raw = lesson.content;
+  if (typeof raw === 'string') return { url: raw, text: raw, quizData: lesson.questions || [] };
+  if (raw && typeof raw === 'object') {
+    return {
+      url: raw.videoUrl || raw.pdfUrl || raw.url || '',
+      text: raw.text || raw.notes || '',
+      quizData: raw.quizData || lesson.questions || []
+    };
+  }
+  return { url: '', text: '', quizData: lesson.questions || [] };
+}
+
+async function renderActiveLesson() {
+  const lesson = lessons[activeIndex];
+  if (!lesson) return;
+  const typeIcons = { video: '📹 Video Lesson', pdf: '📄 PDF Resource', text: '📝 Written Lesson', quiz: '🎯 Lesson Quiz' };
+  const c = extractContent(lesson);
+  const isDone = completedLessons.includes(lesson.id);
+
+  let bodyHTML = '';
+  if (lesson.type === 'video') {
+    const embed = parseVideoEmbed(c.url);
+    if (embed && embed.kind === 'video') {
+      bodyHTML = `<div class="video-frame"><video controls src="${escapeHTML(embed.src)}"></video></div>`;
+    } else if (embed) {
+      bodyHTML = `<div class="video-frame"><iframe src="${escapeHTML(embed.src)}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>`;
+    } else {
+      bodyHTML = `<div class="card p-24 mb-20">No video URL provided for this lesson.</div>`;
+    }
+    if (c.text && c.text !== c.url) {
+      bodyHTML += `<div class="text-article">${escapeHTML(c.text)}</div>`;
+    }
+  } else if (lesson.type === 'pdf') {
+    bodyHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+        <span style="font-size:13px;color:var(--muted);">Study Material PDF Document</span>
+        <a href="${escapeHTML(c.url)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">⬇️ Open / Download PDF</a>
+      </div>
+      <iframe class="pdf-frame" src="${escapeHTML(c.url)}"></iframe>`;
+  } else if (lesson.type === 'quiz') {
+    lessonQuizAnswers = {};
+    const qs = c.quizData || [];
+    if (qs.length === 0) {
+      bodyHTML = `<div class="quiz-box"><p style="color:var(--muted);">No quiz questions attached to this lesson yet. Click "Mark Complete" below when ready.</p></div>`;
+    } else {
+      bodyHTML = `<div class="quiz-box" id="lessonQuizBox">${renderLessonQuizHTML(qs)}</div>`;
+    }
+  } else {
+    bodyHTML = `<div class="text-article">${escapeHTML(c.text || c.url || 'No lesson text provided.')}</div>`;
+  }
+
+  document.getElementById('learnStage').innerHTML = `
+    <div class="lesson-header">
+      <div class="lesson-badge-row">
+        <span class="badge">${typeIcons[lesson.type] || '📖 Lesson'}</span>
+        ${lesson.duration ? `<span style="font-size:12px;color:var(--muted);font-weight:600;">⏱️ ${lesson.duration} mins</span>` : ''}
+        ${isDone ? `<span class="status-pill pill-published">✅ Completed</span>` : ''}
+      </div>
+      <h1 class="lesson-title-h1">${escapeHTML(lesson.title || 'Untitled Lesson')}</h1>
+    </div>
+    ${bodyHTML}`;
+
+  document.getElementById('learnBottom').style.display = 'flex';
+  document.getElementById('lessonIndicator').textContent = `Lesson ${activeIndex + 1} of ${lessons.length}`;
+  document.getElementById('prevLessonBtn').disabled = activeIndex === 0;
+  document.getElementById('nextLessonBtn').disabled = activeIndex === lessons.length - 1;
+  const compBtn = document.getElementById('completeBtn');
+  if (isDone) {
+    compBtn.className = 'btn btn-outline';
+    compBtn.textContent = '✅ Completed (Undo)';
+  } else {
+    compBtn.className = 'btn btn-green';
+    compBtn.textContent = '✓ Mark Complete';
+  }
+
+  loadLessonNotes(lesson.id);
+}
+
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function renderLessonQuizHTML(qs) {
+  const letters = ['A', 'B', 'C', 'D'];
+  return qs.map((q, qi) => {
+    const opts = q.options || (q.type === 'true_false' ? ['True', 'False'] : []);
+    return `
+      <div style="margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--border);">
+        <div style="font-weight:700;font-size:15px;color:var(--dark);margin-bottom:12px;">${qi + 1}. ${escapeHTML(q.question)}</div>
+        ${opts.map((o, oi) => `
+          <div class="quiz-opt" id="lq-${qi}-${oi}" onclick="pickLQ(${qi},${oi})">
+            <strong style="color:var(--rose);">${letters[oi] || oi + 1}.</strong> ${escapeHTML(o)}
+          </div>`).join('')}
+      </div>`;
+  }).join('') + `<button class="btn btn-fill" onclick="gradeLessonQuiz()">Submit Quiz Answers →</button><div id="lqResult" style="margin-top:16px;"></div>`;
+}
+
+window.pickLQ = function(qi, oi) {
+  lessonQuizAnswers[qi] = oi;
+  document.querySelectorAll(`[id^="lq-${qi}-"]`).forEach(el => el.classList.remove('selected'));
+  document.getElementById(`lq-${qi}-${oi}`)?.classList.add('selected');
+};
+
+window.gradeLessonQuiz = function() {
+  const c = extractContent(lessons[activeIndex]);
+  const qs = c.quizData || [];
+  let right = 0;
+  qs.forEach((q, qi) => {
+    const correct = q.type === 'true_false' ? (q.answer === 'true' ? 0 : 1) : q.correctIndex;
+    if (lessonQuizAnswers[qi] === correct) right++;
+  });
+  const pct = qs.length > 0 ? Math.round((right / qs.length) * 100) : 100;
+  document.getElementById('lqResult').innerHTML = `
+    <div class="msg-box show ${pct >= 60 ? 'msg-success' : 'msg-warning'}">
+      <span>${pct >= 60 ? '🎉' : '📚'}</span>
+      <span>You scored ${right}/${qs.length} (${pct}%). ${pct >= 60 ? 'Great job! Mark this lesson complete.' : 'Review the questions and try again!'}</span>
+    </div>`;
+};
+
+window.toggleLessonComplete = async function() {
+  const lesson = lessons[activeIndex];
+  if (!lesson || !enrollmentDocId) return;
+  const idx = completedLessons.indexOf(lesson.id);
+  const markingComplete = idx === -1;
+  if (markingComplete) completedLessons.push(lesson.id);
+  else completedLessons.splice(idx, 1);
+
+  const pct = updateProgressUI();
+  renderCurriculum();
+  renderActiveLesson();
+
+  try {
+    await updateDoc(doc(db, 'enrollments', enrollmentDocId), {
+      completedLessons,
+      progressPercent: pct,
+      lastAccessed: serverTimestamp()
+    });
+    if (markingComplete) {
+      await updateDoc(doc(db, 'students', currentUID), { totalPoints: increment(10), lastActive: serverTimestamp() }).catch(() => {});
+      showToast('Lesson marked complete! +10 pts', 'success');
+      if (pct >= 100) {
+        await maybeIssueCertificate();
+      }
+    }
+  } catch (e) {
+    console.error(e);
+    showToast('Could not save progress right now.', 'error');
+  }
+};
+
+async function maybeIssueCertificate() {
+  try {
+    const existing = await getDocs(query(collection(db, 'certificates'), where('studentId', '==', currentUID), where('courseId', '==', courseId)));
+    let certCode = '';
+    if (existing.empty) {
+      certCode = 'DS-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      await addDoc(collection(db, 'certificates'), {
+        studentId: currentUID,
+        studentName,
+        courseId,
+        courseName: courseData.title || 'Course',
+        skillId: courseData.skillName || courseData.skillCategory || '',
+        teacherName: courseData.teacherName || 'DoorSkill Instructor',
+        issuedAt: serverTimestamp(),
+        certificateCode: certCode
+      });
+    } else {
+      certCode = existing.docs[0].data().certificateCode || 'ISSUED';
+    }
+    document.getElementById('modalCourseName').textContent = courseData.title || 'this course';
+    document.getElementById('modalCertCode').textContent = `Certificate Code: ${certCode}`;
+    document.getElementById('certModal').classList.add('open');
+  } catch (e) { console.error(e); }
+}
+
+async function loadLessonNotes(lessonId) {
+  document.getElementById('notesLessonLabel').textContent = lessons[activeIndex]?.title || 'Lesson Notes';
+  document.getElementById('notesSaveStatus').textContent = 'Loading...';
+  try {
+    const nSnap = await getDoc(doc(db, 'studentNotes', `${currentUID}_${lessonId}`));
+    document.getElementById('notesInput').value = nSnap.exists() ? (nSnap.data().text || '') : '';
+    document.getElementById('notesSaveStatus').textContent = nSnap.exists() ? 'Saved ✓' : 'Not saved yet';
+  } catch (e) {
+    document.getElementById('notesInput').value = '';
+    document.getElementById('notesSaveStatus').textContent = '';
+  }
+}
+
+window.saveNotes = async function() {
+  const lesson = lessons[activeIndex];
+  if (!lesson) return;
+  const text = document.getElementById('notesInput').value;
+  document.getElementById('notesSaveStatus').textContent = 'Saving...';
+  try {
+    await setDoc(doc(db, 'studentNotes', `${currentUID}_${lesson.id}`), {
+      studentId: currentUID,
+      courseId,
+      lessonId: lesson.id,
+      text,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    document.getElementById('notesSaveStatus').textContent = 'Saved ✓';
+    showToast('Notes saved!', 'success');
+  } catch (e) {
+    document.getElementById('notesSaveStatus').textContent = 'Failed to save';
+  }
+};
+</script>
+<script>
+function toggleCurriculum() {
+  document.getElementById('learnSidebar').classList.toggle('open');
+  document.getElementById('curOverlay').classList.toggle('show');
+}
+function toggleNotes() {
+  document.getElementById('notesPanel').classList.toggle('open');
+  document.getElementById('learnMain').classList.toggle('notes-open');
+}
+</script>
+</body>
+</html>

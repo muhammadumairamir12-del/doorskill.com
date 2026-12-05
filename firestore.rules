@@ -1,0 +1,261 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+    function isApprovedTeacher() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/teachers/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.status in ['approved', 'active'];
+    }
+
+    // Admin registry — Console / Admin SDK only
+    match /admins/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // Users — never allow client to self-assign admin
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) &&
+        request.resource.data.uid == uid &&
+        request.resource.data.role in ['student', 'teacher'] &&
+        request.resource.data.email == request.auth.token.email &&
+        (!('accountStatus' in request.resource.data) || request.resource.data.accountStatus == 'active');
+      allow update: if isAdmin() || (
+        isOwner(uid) &&
+        request.resource.data.uid == uid &&
+        (!('role' in resource.data)
+          ? request.resource.data.role in ['student', 'teacher']
+          : (request.resource.data.role == resource.data.role && request.resource.data.role != 'admin')) &&
+        (!('email' in resource.data) || request.resource.data.email == resource.data.email) &&
+        (!('accountStatus' in resource.data) || request.resource.data.accountStatus == resource.data.accountStatus)
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Students — XP, level, streaks, badges, skillStats, totalPoints are server-managed
+    match /students/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) &&
+        (!('xp' in request.resource.data) || request.resource.data.xp == 0) &&
+        (!('totalPoints' in request.resource.data) || request.resource.data.totalPoints == 0) &&
+        (!('level' in request.resource.data) || request.resource.data.level == 1);
+      allow update: if isAdmin() || (
+        isOwner(uid) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'xp', 'level', 'totalPoints', 'currentStreak', 'longestStreak',
+          'lastPracticeDate', 'badges', 'skillStats'
+        ])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Teachers — approval status, XP, qualityScore, outcomeMetrics are server/admin-managed
+    match /teachers/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && request.resource.data.status == 'pending';
+      allow update: if isAdmin() || (
+        isOwner(uid) &&
+        request.resource.data.status == resource.data.status &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'status', 'approvedAt', 'approvedBy', 'reviewNote',
+          'xp', 'level', 'currentStreak', 'qualityScore',
+          'outcomeMetrics', 'verifiedRatingAvg', 'badges', 'academyProgress'
+        ])
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /teacherApplications/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && request.resource.data.status == 'pending';
+      allow update: if isAdmin() || (isOwner(uid) && request.resource.data.status == 'pending');
+      allow delete: if isAdmin();
+    }
+
+    // Public catalogs & transparent scoring rules
+    match /categories/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /skills/{id}      { allow read: if true; allow write: if isAdmin(); }
+    match /settings/{id}    { allow read: if true; allow write: if isAdmin(); }
+    match /liveClasses/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /scoringRules/{id}{ allow read: if true; allow write: if isAdmin(); }
+    match /achievements/{id}{ allow read: if true; allow write: if isAdmin(); }
+    match /trainingPrograms/{id} { allow read: if isSignedIn(); allow write: if isAdmin(); }
+    match /competitions/{id}     { allow read: if true; allow write: if isAdmin(); }
+
+    // Question bank prompts vs private answer keys
+    match /testQuestionBank/{testId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin() || isApprovedTeacher();
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.createdBy == request.auth.uid);
+    }
+    match /testAnswerKeys/{testId} {
+      allow read: if false; // Never expose answer keys to clients
+      allow create, update: if isAdmin() || isApprovedTeacher();
+      allow delete: if isAdmin();
+    }
+
+    // Legacy dailyTests kept readable without answers; new tests use testQuestionBank + testAnswerKeys
+    match /dailyTests/{id} {
+      allow read: if true;
+      allow create: if isAdmin() || isApprovedTeacher();
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+    }
+
+    // Server-managed timed sessions, attempts, training progress, rankings, and historical results
+    match /attemptSessions/{sessionId} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if false; // Written exclusively by Cloud Functions
+    }
+    match /testAttempts/{id} {
+      allow read: if isSignedIn() && (resource.data.studentId == request.auth.uid || isAdmin());
+      allow write: if false; // Written exclusively by Cloud Functions
+    }
+    match /trainingProgress/{id} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+    match /rankings/{scopeKey}/entries/{uid} {
+      allow read: if true;
+      allow write: if false; // Written exclusively by Cloud Functions / Admin publish
+    }
+    match /competitionResults/{compId}/standings/{uid} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /leaderboard/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /teacherEvaluations/{id} {
+      allow read: if isSignedIn() && (
+        resource.data.teacherId == request.auth.uid ||
+        resource.data.studentId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isAdmin(); // Student verified feedback goes via submitVerifiedFeedback CF
+      allow update, delete: if isAdmin();
+    }
+    match /suspiciousActivity/{flagId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Courses & Lessons
+    match /courses/{courseId} {
+      allow read: if resource.data.status == 'published' ||
+        (isSignedIn() && resource.data.teacherId == request.auth.uid) ||
+        isAdmin();
+      allow create: if isAdmin() || (
+        isApprovedTeacher() &&
+        request.resource.data.teacherId == request.auth.uid &&
+        request.resource.data.status == 'pending'
+      );
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        resource.data.teacherId == request.auth.uid &&
+        request.resource.data.status == resource.data.status
+      ) || (
+        isSignedIn() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enrolledCount'])
+      );
+      allow delete: if isAdmin() || (
+        isSignedIn() &&
+        resource.data.teacherId == request.auth.uid &&
+        resource.data.status in ['pending', 'changes_required']
+      );
+    }
+
+    match /lessons/{lessonId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin() || (
+        isApprovedTeacher() &&
+        request.resource.data.teacherId == request.auth.uid &&
+        request.resource.data.status == 'pending'
+      );
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+    }
+
+    match /enrollments/{id} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
+      allow update: if isSignedIn() && (resource.data.studentId == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    match /studentNotes/{id} {
+      allow read, write: if isSignedIn() && (
+        (resource == null && request.resource.data.studentId == request.auth.uid) ||
+        (resource != null && resource.data.studentId == request.auth.uid) ||
+        isAdmin()
+      );
+    }
+
+    match /assignments/{id} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin() || isApprovedTeacher();
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+    }
+
+    match /submissions/{id} {
+      allow read: if isSignedIn() && (
+        resource.data.studentId == request.auth.uid ||
+        resource.data.teacherId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() &&
+        request.resource.data.studentId == request.auth.uid &&
+        request.resource.data.graded == false;
+      allow update: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    match /certificates/{id} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /community/{postId} {
+      allow read: if resource.data.status != 'removed' || isAdmin();
+      allow create: if isSignedIn() &&
+        request.resource.data.authorId == request.auth.uid &&
+        request.resource.data.status == 'active';
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'replyCount', 'status']) &&
+        request.resource.data.status in ['active', 'flagged']
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /communityReplies/{replyId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /reports/{reportId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isSignedIn();
+    }
+
+    match /notifications/{uid}/items/{notifId} {
+      allow read, update: if isOwner(uid) || isAdmin();
+      allow create, delete: if isAdmin();
+    }
+  }
+}

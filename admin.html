@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DoorSkill — Admin Dashboard</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" href="assets/logo.png" type="image/png"/>
+<link rel="stylesheet" href="assets/shared.css"/>
+<style>
+:root{
+  --sidebar:#0A0510;--sidebar-w:256px;--topbar-h:62px;
+}
+body{background:#F9F0F3;color:var(--dark);display:flex;min-height:100vh;}
+/* Sidebar */
+.sidebar{width:var(--sidebar-w);background:var(--sidebar);min-height:100vh;position:fixed;left:0;top:0;bottom:0;display:flex;flex-direction:column;z-index:300;transition:transform .3s;overflow-y:auto;}
+.sb-logo{padding:16px 14px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.sb-admin-badge{margin-left:auto;font-size:9px;font-weight:700;background:rgba(244,63,94,.25);color:var(--rose-md);padding:2px 8px;border-radius:999px;letter-spacing:.08em;text-transform:uppercase;}
+.sb-nav{flex:1;padding:8px 0;}
+.sb-section{font-size:9px;font-weight:700;color:rgba(255,255,255,.25);letter-spacing:.12em;text-transform:uppercase;padding:12px 14px 4px;}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 14px;margin:1px 6px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.55);transition:all .18s;position:relative;border:none;background:none;width:calc(100% - 12px);text-align:left;font-family:inherit;}
+.sb-item:hover{background:rgba(244,63,94,.12);color:#fff;}
+.sb-item.active{background:rgba(244,63,94,.22);color:#fff;font-weight:700;}
+.sb-item.active::before{content:'';position:absolute;left:-6px;top:50%;transform:translateY(-50%);width:3px;height:16px;background:var(--rose);border-radius:2px;}
+.sb-badge{margin-left:auto;color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--rose);}
+.sb-bottom{padding:10px 6px;border-top:1px solid rgba(255,255,255,.06);flex-shrink:0;}
+/* Topbar & Main */
+.admin-main{flex:1;margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-width:0;}
+.admin-topbar{height:var(--topbar-h);background:#fff;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:200;gap:12px;}
+.admin-body{padding:24px;flex:1;}
+.adm-page{display:none;}
+.adm-page.active{display:block;animation:fadeIn .22s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+.adm-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;}
+.adm-head h1{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--dark);}
+.adm-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.mob-menu-btn{display:none;background:var(--pink-bg);border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;font-size:18px;cursor:pointer;}
+.adm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:250;}
+.adm-overlay.show{display:block;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(26,10,20,.55);backdrop-filter:blur(4px);z-index:2000;align-items:center;justify-content:center;padding:20px;}
+.modal-bg.open{display:flex;}
+.modal-box{background:#fff;border-radius:var(--r-xl);max-width:600px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.25);}
+.modal-head{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:2;}
+.modal-body{padding:24px;}
+@media(max-width:960px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .admin-main{margin-left:0;}
+  .mob-menu-btn{display:inline-flex;}
+  .admin-body{padding:16px;}
+}
+</style>
+</head>
+<body>
+<div id="dsLoadOverlay" class="load-overlay"><div class="load-card"><div class="load-spinner"></div><div class="load-title" id="dsLoadTitle">Loading Admin...</div><div class="load-sub" id="dsLoadSub">Verifying credentials</div></div></div>
+
+<div class="adm-overlay" id="admOverlay" onclick="toggleAdminSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="admSidebar">
+  <div class="sb-logo">
+    <img src="assets/logo.png" alt="DoorSkill" style="height:30px;filter:brightness(0) invert(1);">
+    <span style="font-family:'Playfair Display',serif;font-size:18px;font-weight:900;color:#fff;">DoorSkill</span>
+    <span class="sb-admin-badge">Admin</span>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Overview</div>
+    <button class="sb-item active" onclick="openPage('adm-overview', this)"><span>📊</span> Dashboard Overview</button>
+
+    <div class="sb-section">People & Approvals</div>
+    <button class="sb-item" onclick="openPage('adm-teachers', this)"><span>🎓</span> Teacher Applications <span class="sb-badge" id="sbPendingTeachers" style="display:none;">0</span></button>
+    <button class="sb-item" onclick="openPage('adm-students', this)"><span>👥</span> Students & Performance</button>
+
+    <div class="sb-section">Curriculum & Review</div>
+    <button class="sb-item" onclick="openPage('adm-courses', this)"><span>📚</span> Course Review <span class="sb-badge" id="sbPendingCourses" style="display:none;">0</span></button>
+    <button class="sb-item" onclick="openPage('adm-lessons', this)"><span>🎥</span> Lessons & Live Classes</button>
+    <button class="sb-item" onclick="openPage('adm-categories', this)"><span>🗂️</span> Categories & Skills</button>
+
+    <div class="sb-section">Assessments & Rewards</div>
+    <button class="sb-item" onclick="openPage('adm-competitions', this)"><span>⚔️</span> Competitions</button>
+    <button class="sb-item" onclick="openPage('adm-training', this)"><span>🎓</span> Training Programs</button>
+    <button class="sb-item" onclick="openPage('adm-tests', this)"><span>📝</span> Daily Tests & Bank</button>
+    <button class="sb-item" onclick="openPage('adm-assignments', this)"><span>📋</span> Practical Grading</button>
+    <button class="sb-item" onclick="openPage('adm-scoring', this)"><span>⚖️</span> Scoring Rules</button>
+    <button class="sb-item" onclick="openPage('adm-leaderboard', this)"><span>🏆</span> Leaderboard & Badges</button>
+    <button class="sb-item" onclick="openPage('adm-certificates', this)"><span>🏅</span> Certificates</button>
+
+    <div class="sb-section">Community & Security</div>
+    <button class="sb-item" onclick="openPage('adm-security', this)"><span>🛡️</span> Suspicious Activity <span class="sb-badge" id="sbSecurityFlags" style="display:none;">0</span></button>
+    <button class="sb-item" onclick="openPage('adm-community', this)"><span>💬</span> Community & Reports <span class="sb-badge" id="sbFlaggedPosts" style="display:none;">0</span></button>
+    <button class="sb-item" onclick="openPage('adm-notifications', this)"><span>🔔</span> Notifications</button>
+    <button class="sb-item" onclick="openPage('adm-settings', this)"><span>⚙️</span> Platform Settings</button>
+  </nav>
+  <div class="sb-bottom">
+    <button class="sb-item" onclick="window.location.href='index.html'"><span>🌐</span> View Public Site</button>
+    <button class="sb-item" onclick="adminLogout()" style="color:#FB7185;"><span>🚪</span> Logout</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="admin-main">
+  <header class="admin-topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="mob-menu-btn" onclick="toggleAdminSidebar()">☰</button>
+      <div style="font-size:15px;font-weight:700;color:var(--dark);" id="topbarPageTitle">Dashboard Overview</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn btn-ghost btn-sm" onclick="refreshAllData()">🔄 Refresh</button>
+      <span class="badge" id="adminEmailBadge">Admin</span>
+    </div>
+  </header>
+
+  <div class="admin-body">
+
+    <!-- 1. OVERVIEW -->
+    <div class="adm-page active" id="adm-overview">
+      <div class="adm-head"><h1>Platform Overview</h1></div>
+      <div class="grid-4 mb-24">
+        <div class="stat-card"><div class="stat-card-icon" style="background:var(--blue-lt);">👥</div><div class="stat-card-num" id="st-students">0</div><div class="stat-card-lbl">Total Students</div></div>
+        <div class="stat-card"><div class="stat-card-icon" style="background:var(--yellow-lt);">⏳</div><div class="stat-card-num" id="st-pending-t">0</div><div class="stat-card-lbl">Pending Teachers</div></div>
+        <div class="stat-card"><div class="stat-card-icon" style="background:var(--green-lt);">🎓</div><div class="stat-card-num" id="st-approved-t">0</div><div class="stat-card-lbl">Approved Teachers</div></div>
+        <div class="stat-card"><div class="stat-card-icon" style="background:var(--rose-lt);">📚</div><div class="stat-card-num" id="st-courses">0</div><div class="stat-card-lbl">Published / Total Courses</div></div>
+      </div>
+      <div class="grid-4 mb-24">
+        <div class="stat-card"><div class="stat-card-icon" style="background:var(--yellow-lt);">🕐</div><div class="stat-card-num" id="st-pending-c">0</div><div class="stat-card-lbl">Courses Pending Review</div></div>
+        <div class="stat-card"><div class="stat-card-icon" style="background:var(--purple-lt);">📝</div><div class="stat-card-num" id="st-tests">0</div><div class="stat-card-lbl">Daily Tests</div></div>
+        <div class="stat-card"><div class="stat-card-icon" style="background:var(--green-lt);">🏅</div><div class="stat-card-num" id="st-certs">0</div><div class="stat-card-lbl">Certificates Issued</div></div>
+        <div class="stat-card"><div class="stat-card-icon" style="background:var(--rose-lt);">💬</div><div class="stat-card-num" id="st-posts">0</div><div class="stat-card-lbl">Community Posts</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card p-24">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="font-size:16px;font-weight:800;">⏳ Pending Teacher Applications</h3>
+            <button class="btn btn-ghost btn-sm" onclick="openPage('adm-teachers')">Manage →</button>
+          </div>
+          <div id="ovPendingTeachers"></div>
+        </div>
+        <div class="card p-24">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="font-size:16px;font-weight:800;">📚 Courses Awaiting Review</h3>
+            <button class="btn btn-ghost btn-sm" onclick="openPage('adm-courses')">Review →</button>
+          </div>
+          <div id="ovPendingCourses"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. TEACHER APPLICATIONS -->
+    <div class="adm-page" id="adm-teachers">
+      <div class="adm-head"><h1>🎓 Teacher Applications & Approved Teachers</h1></div>
+      <div class="adm-tabs" id="teacherFilterTabs">
+        <button class="btn btn-fill btn-sm" onclick="filterTeachers('pending', this)">Pending Review</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterTeachers('approved', this)">Approved Teachers</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterTeachers('changes_required', this)">Changes Required</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterTeachers('rejected', this)">Rejected</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterTeachers('all', this)">All</button>
+      </div>
+      <div class="card" style="overflow-x:auto;" id="teachersTableWrap"></div>
+    </div>
+
+    <!-- 3. STUDENTS & PERFORMANCE -->
+    <div class="adm-page" id="adm-students">
+      <div class="adm-head">
+        <h1>👥 Students & Performance</h1>
+        <input type="text" id="studentSearch" class="form-input" placeholder="Search by name or phone..." style="max-width:260px;" oninput="renderStudentsTable()"/>
+      </div>
+      <div class="card" style="overflow-x:auto;" id="studentsTableWrap"></div>
+    </div>
+
+    <!-- 4. COURSE REVIEW -->
+    <div class="adm-page" id="adm-courses">
+      <div class="adm-head"><h1>📚 Course Review & Management</h1></div>
+      <div class="adm-tabs" id="courseFilterTabs">
+        <button class="btn btn-fill btn-sm" onclick="filterCourses('pending', this)">Pending Review</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterCourses('published', this)">Published</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterCourses('changes_required', this)">Changes Required</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterCourses('rejected', this)">Rejected</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterCourses('all', this)">All Courses</button>
+      </div>
+      <div class="card" style="overflow-x:auto;" id="coursesTableWrap"></div>
+    </div>
+
+    <!-- 5. LESSONS & LIVE CLASSES -->
+    <div class="adm-page" id="adm-lessons">
+      <div class="adm-head"><h1>🎥 Lessons, Media & Live Classes</h1></div>
+      <div class="card p-24 mb-24">
+        <h3 style="font-size:16px;font-weight:800;margin-bottom:14px;">All Lessons & Media</h3>
+        <div id="lessonsTableWrap" style="overflow-x:auto;"></div>
+      </div>
+      <div class="card p-24">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <h3 style="font-size:16px;font-weight:800;">📡 Live Classes Management</h3>
+          <button class="btn btn-fill btn-sm" onclick="document.getElementById('liveModal').classList.add('open')">+ Schedule Live Class</button>
+        </div>
+        <div id="liveClassesWrap" style="overflow-x:auto;"></div>
+      </div>
+    </div>
+
+    <!-- 6. CATEGORIES & SKILLS -->
+    <div class="adm-page" id="adm-categories">
+      <div class="adm-head"><h1>🗂️ Categories & Skills Management</h1></div>
+      <div class="grid-2 mb-24">
+        <div class="card p-24">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:14px;">➕ Add New Category</h3>
+          <div class="form-group"><label class="form-label">Category Name *</label><input type="text" id="newCatName" class="form-input" placeholder="e.g. Data & Analytics"/></div>
+          <div class="form-group"><label class="form-label">Icon (Emoji)</label><input type="text" id="newCatIcon" class="form-input" value="📚"/></div>
+          <div class="form-group"><label class="form-label">Description</label><textarea id="newCatDesc" class="form-textarea" rows="2" placeholder="Brief category description..."></textarea></div>
+          <button class="btn btn-fill btn-sm" onclick="addCategory()">Create Category →</button>
+        </div>
+        <div class="card p-24">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:14px;">➕ Add New Skill</h3>
+          <div class="form-group"><label class="form-label">Category *</label><select id="newSkillCat" class="form-select"></select></div>
+          <div class="form-group"><label class="form-label">Skill Name *</label><input type="text" id="newSkillName" class="form-input" placeholder="e.g. Kubernetes, Prompt Engineering"/></div>
+          <div class="form-group"><label class="form-label">Icon (Emoji)</label><input type="text" id="newSkillIcon" class="form-input" value="⚡"/></div>
+          <div class="form-group"><label class="form-label">Description</label><textarea id="newSkillDesc" class="form-textarea" rows="2" placeholder="What students learn in this skill..."></textarea></div>
+          <button class="btn btn-fill btn-sm" onclick="addSkill()">Create Skill →</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card p-24"><h3 style="font-size:15px;font-weight:800;margin-bottom:12px;">Custom Categories</h3><div id="customCatsList"></div></div>
+        <div class="card p-24"><h3 style="font-size:15px;font-weight:800;margin-bottom:12px;">Custom Skills</h3><div id="customSkillsList"></div></div>
+      </div>
+    </div>
+
+    <!-- 7. DAILY TESTS -->
+    <div class="adm-page" id="adm-tests">
+      <div class="adm-head">
+        <h1>📝 Daily Tests Management</h1>
+        <button class="btn btn-fill btn-sm" onclick="document.getElementById('admTestModal').classList.add('open')">+ Create Daily Test</button>
+      </div>
+      <div class="card" style="overflow-x:auto;" id="testsTableWrap"></div>
+    </div>
+
+    <!-- 8. ASSIGNMENTS -->
+    <div class="adm-page" id="adm-assignments">
+      <div class="adm-head"><h1>📋 Assignments & Student Submissions</h1></div>
+      <div class="card p-24 mb-24"><h3 style="font-size:16px;font-weight:800;margin-bottom:12px;">All Assignments</h3><div id="admAssignmentsWrap" style="overflow-x:auto;"></div></div>
+      <div class="card p-24"><h3 style="font-size:16px;font-weight:800;margin-bottom:12px;">Student Submissions</h3><div id="admSubmissionsWrap" style="overflow-x:auto;"></div></div>
+    </div>
+
+    <!-- 9. LEADERBOARD & BADGES -->
+    <div class="adm-page" id="adm-leaderboard">
+      <div class="adm-head"><h1>🏆 Leaderboard & Badges Management</h1></div>
+      <div class="card p-24 mb-24">
+        <h3 style="font-size:16px;font-weight:800;margin-bottom:12px;">Award Student Badge</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+          <div style="flex:1;min-width:200px;"><label class="form-label">Student</label><select id="badgeStudentSel" class="form-select"></select></div>
+          <div style="flex:1;min-width:200px;"><label class="form-label">Badge</label><select id="badgeTypeSel" class="form-select"><option value="first_enroll">📚 First Step</option><option value="test_pass">✅ Test Passer</option><option value="streak_7">🔥 Week Warrior</option><option value="top10">🏆 Top Learner</option><option value="complete">🏅 Course Graduate</option></select></div>
+          <button class="btn btn-fill btn-sm" onclick="awardBadge()">Award Badge</button>
+        </div>
+      </div>
+      <div class="card" style="overflow-x:auto;" id="admLbWrap"></div>
+    </div>
+
+    <!-- 10. CERTIFICATES -->
+    <div class="adm-page" id="adm-certificates">
+      <div class="adm-head"><h1>🏅 Issued Certificates</h1></div>
+      <div class="card" style="overflow-x:auto;" id="admCertsWrap"></div>
+    </div>
+
+    <!-- 11. COMMUNITY & REPORTS -->
+    <div class="adm-page" id="adm-community">
+      <div class="adm-head"><h1>💬 Community Moderation & Reports</h1></div>
+      <div class="adm-tabs">
+        <button class="btn btn-fill btn-sm" onclick="renderCommunityTable('flagged', this)">🚩 Flagged Posts</button>
+        <button class="btn btn-ghost btn-sm" onclick="renderCommunityTable('active', this)">🟢 Active Posts</button>
+        <button class="btn btn-ghost btn-sm" onclick="renderCommunityTable('all', this)">All Posts</button>
+      </div>
+      <div class="card" style="overflow-x:auto;" id="admCommunityWrap"></div>
+    </div>
+
+    <!-- 12. NOTIFICATIONS -->
+    <div class="adm-page" id="adm-notifications">
+      <div class="adm-head"><h1>🔔 Send Platform Notifications</h1></div>
+      <div class="card p-28" style="max-width:620px;">
+        <div class="msg-box" id="admNotifMsg"></div>
+        <div class="form-group"><label class="form-label">Target Audience</label><select id="notifTarget" class="form-select"><option value="students">All Students</option><option value="teachers">All Teachers</option><option value="all">Everyone (Students & Teachers)</option></select></div>
+        <div class="form-group"><label class="form-label">Notification Title *</label><input type="text" id="notifTitle" class="form-input" placeholder="e.g. New AI Daily Test Available!"/></div>
+        <div class="form-group"><label class="form-label">Message *</label><textarea id="notifBody" class="form-textarea" rows="4" placeholder="Write announcement..."></textarea></div>
+        <button class="btn btn-fill" id="sendNotifBtn" onclick="sendBroadcastNotif()">Send Notification →</button>
+      </div>
+    </div>
+
+    <!-- 13. SETTINGS -->
+    <div class="adm-page" id="adm-settings">
+      <div class="adm-head"><h1>⚙️ Platform Settings</h1></div>
+      <div class="card p-28" style="max-width:620px;">
+        <div class="msg-box" id="admSetMsg"></div>
+        <div class="form-group"><label class="form-label">Platform Name</label><input type="text" id="set-name" class="form-input" value="DoorSkill"/></div>
+        <div class="form-group"><label class="form-label">Primary Tagline</label><input type="text" id="set-tagline" class="form-input" value="Open the Door to Every Skill."/></div>
+        <div class="form-group"><label class="form-label">Supporting Tagline</label><input type="text" id="set-sub" class="form-input" value="Learn. Practice. Teach. Achieve."/></div>
+        <div class="form-group"><label class="form-label">Support Email</label><input type="email" id="set-email" class="form-input" value="hello@doorskill.com"/></div>
+        <button class="btn btn-fill" onclick="savePlatformSettings()">Save Settings</button>
+      </div>
+    </div>
+
+    <!-- 14. COMPETITIONS SCHEDULER -->
+    <div class="adm-page" id="adm-competitions">
+      <div class="adm-head"><h1>⚔️ Competitions & Challenges</h1></div>
+      <div class="card p-24 mb-24">
+        <h3 style="font-size:16px;font-weight:800;margin-bottom:14px;">Schedule New Competition</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+          <div class="form-group"><label class="form-label">Title *</label><input type="text" id="cmp-title" class="form-input" placeholder="e.g. Weekly Python Sprint"/></div>
+          <div class="form-group"><label class="form-label">Audience *</label><select id="cmp-aud" class="form-select"><option value="student">🎓 Student</option><option value="teacher">👨‍🏫 Teacher</option></select></div>
+          <div class="form-group"><label class="form-label">Cadence *</label><select id="cmp-cad" class="form-select"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="global">Global</option></select></div>
+          <div class="form-group"><label class="form-label">Skill Name</label><input type="text" id="cmp-skill" class="form-input" placeholder="Python or Global" value="Global"/></div>
+          <div class="form-group"><label class="form-label">Linked Assessment *</label><select id="cmp-test" class="form-select"></select></div>
+          <div class="form-group"><label class="form-label">Duration (seconds)</label><input type="number" id="cmp-dur" class="form-input" value="600" min="60"/></div>
+          <div class="form-group"><label class="form-label">Starts At</label><input type="datetime-local" id="cmp-start" class="form-input"/></div>
+          <div class="form-group"><label class="form-label">Ends At</label><input type="datetime-local" id="cmp-end" class="form-input"/></div>
+        </div>
+        <button class="btn btn-fill btn-sm" onclick="createCompetition()">Schedule Competition →</button>
+      </div>
+      <div class="card" style="overflow-x:auto;" id="admCompsWrap"></div>
+    </div>
+
+    <!-- 15. TRAINING PROGRAMS (STUDENT & TEACHER ACADEMY) -->
+    <div class="adm-page" id="adm-training">
+      <div class="adm-head">
+        <h1>🎓 Training Programs & Teacher Academy</h1>
+        <button class="btn btn-outline btn-sm" onclick="seedTeacherAcademy()">Seed Default Teacher Academy</button>
+      </div>
+      <div class="card p-24 mb-24" style="max-width:660px;">
+        <h3 style="font-size:16px;font-weight:800;margin-bottom:12px;">Create Training Program</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group"><label class="form-label">Audience</label><select id="tr-aud" class="form-select"><option value="teacher">👨‍🏫 Teacher Academy</option><option value="student">🎓 Student Track</option></select></div>
+          <div class="form-group"><label class="form-label">Program Title *</label><input type="text" id="tr-title" class="form-input" placeholder="e.g. Assessment Design 101"/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Description</label><input type="text" id="tr-desc" class="form-input" placeholder="Program goals..."/></div>
+        <div class="form-group"><label class="form-label">Module Titles (one per line) *</label><textarea id="tr-mods" class="form-textarea" rows="3" placeholder="Module 1: Clear Objectives&#10;Module 2: Writing Fair MCQs"></textarea></div>
+        <button class="btn btn-fill btn-sm" onclick="createTrainingProgram()">Save Training Program →</button>
+      </div>
+      <div class="card" style="overflow-x:auto;" id="admTrainingWrap"></div>
+    </div>
+
+    <!-- 16. SCORING RULES -->
+    <div class="adm-page" id="adm-scoring">
+      <div class="adm-head"><h1>⚖️ Scoring Rules & Fair Play Weights</h1></div>
+      <div class="card p-28" style="max-width:680px;">
+        <div class="msg-box" id="admRulesMsg"></div>
+        <h3 style="font-size:15px;font-weight:800;margin-bottom:12px;">Student XP Formula</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group"><label class="form-label">Base XP / Correct Answer</label><input type="number" id="sr-base" class="form-input" value="15"/></div>
+          <div class="form-group"><label class="form-label">Streak Bonus / Day</label><input type="number" id="sr-streak" class="form-input" value="5"/></div>
+          <div class="form-group"><label class="form-label">Max Streak Bonus</label><input type="number" id="sr-maxstreak" class="form-input" value="50"/></div>
+          <div class="form-group"><label class="form-label">100% Accuracy Bonus</label><input type="number" id="sr-perf" class="form-input" value="25"/></div>
+        </div>
+        <h3 style="font-size:15px;font-weight:800;margin:16px 0 12px;">Teacher Quality Score Weights (Sum = 1.0)</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group"><label class="form-label">Completion Outcomes</label><input type="number" step="0.05" id="tw-comp" class="form-input" value="0.30"/></div>
+          <div class="form-group"><label class="form-label">Student Pass Rate</label><input type="number" step="0.05" id="tw-pass" class="form-input" value="0.25"/></div>
+          <div class="form-group"><label class="form-label">Verified Student Feedback</label><input type="number" step="0.05" id="tw-feed" class="form-input" value="0.20"/></div>
+          <div class="form-group"><label class="form-label">Lesson Quality Audits</label><input type="number" step="0.05" id="tw-audit" class="form-input" value="0.15"/></div>
+          <div class="form-group"><label class="form-label">Academy & Challenges</label><input type="number" step="0.05" id="tw-acad" class="form-input" value="0.10"/></div>
+        </div>
+        <button class="btn btn-fill" onclick="saveScoringRules()">Save Scoring Rules →</button>
+      </div>
+    </div>
+
+    <!-- 17. SUSPICIOUS ACTIVITY & TEACHER AUDITS -->
+    <div class="adm-page" id="adm-security">
+      <div class="adm-head"><h1>🛡️ Suspicious Activity & Teacher Quality Audits</h1></div>
+      <div class="card p-24 mb-24">
+        <h3 style="font-size:16px;font-weight:800;margin-bottom:12px;">Anti-Cheat Anomaly Queue</h3>
+        <div id="admSecurityWrap" style="overflow-x:auto;"></div>
+      </div>
+      <div class="card p-24">
+        <h3 style="font-size:16px;font-weight:800;margin-bottom:12px;">Submit Lesson Quality Audit & Recompute Teacher Score</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+          <div style="flex:1;min-width:200px;"><label class="form-label">Approved Teacher</label><select id="auditTeacherSel" class="form-select"></select></div>
+          <div style="width:140px;"><label class="form-label">Audit Score (0-100)</label><input type="number" id="auditScoreIn" class="form-input" value="85" min="0" max="100"/></div>
+          <div style="flex:1;min-width:200px;"><label class="form-label">Audit Note</label><input type="text" id="auditNoteIn" class="form-input" placeholder="Clarity, structure, pacing..."/></div>
+          <button class="btn btn-fill btn-sm" onclick="submitTeacherAudit()">Save & Recompute →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Review Note Modal -->
+<div class="modal-bg" id="reviewModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="rmTitle" style="font-size:17px;font-weight:800;">Review Item</h3><button onclick="closeReviewModal()" style="background:none;border:none;font-size:20px;cursor:pointer;">✕</button></div>
+    <div class="modal-body">
+      <div id="rmDetails" style="font-size:14px;color:var(--mid);line-height:1.7;margin-bottom:18px;"></div>
+      <div class="form-group"><label class="form-label">Review Note (required for Reject / Changes Required)</label><textarea id="rmNote" class="form-textarea" rows="3" placeholder="Provide clear feedback..."></textarea></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <button class="btn btn-green btn-sm" id="rmApproveBtn">✅ Approve</button>
+        <button class="btn btn-outline btn-sm" id="rmChangesBtn">⚠️ Request Changes</button>
+        <button class="btn btn-sm" style="background:var(--red);color:#fff;" id="rmRejectBtn">❌ Reject</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Live Class Modal -->
+<div class="modal-bg" id="liveModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 style="font-size:17px;font-weight:800;">📡 Schedule Live Class</h3><button onclick="document.getElementById('liveModal').classList.remove('open')" style="background:none;border:none;font-size:20px;cursor:pointer;">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Class Title *</label><input type="text" id="lc-title" class="form-input" placeholder="e.g. Live Web Dev Q&A"/></div>
+      <div class="form-group"><label class="form-label">Skill *</label><input type="text" id="lc-skill" class="form-input" placeholder="e.g. Web Development"/></div>
+      <div class="form-group"><label class="form-label">Instructor Name</label><input type="text" id="lc-teacher" class="form-input" placeholder="Instructor"/></div>
+      <div class="form-group"><label class="form-label">Date & Time *</label><input type="datetime-local" id="lc-time" class="form-input"/></div>
+      <div class="form-group"><label class="form-label">Meeting Link (Zoom/Meet) *</label><input type="url" id="lc-url" class="form-input" placeholder="https://meet.google.com/..."/></div>
+      <button class="btn btn-fill btn-full" onclick="saveLiveClass()">Publish Live Class →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Create Daily Test Modal -->
+<div class="modal-bg" id="admTestModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 style="font-size:17px;font-weight:800;">📝 Create Daily Test</h3><button onclick="document.getElementById('admTestModal').classList.remove('open')" style="background:none;border:none;font-size:20px;cursor:pointer;">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Test Title *</label><input type="text" id="at-title" class="form-input" placeholder="e.g. JavaScript Fundamentals Daily Check"/></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group"><label class="form-label">Audience *</label><select id="at-aud" class="form-select"><option value="student">🎓 Student</option><option value="teacher">👨‍🏫 Teacher</option></select></div>
+        <div class="form-group"><label class="form-label">Skill Name *</label><input type="text" id="at-skill" class="form-input" placeholder="e.g. Web Development"/></div>
+      </div>
+      <div class="form-group"><label class="form-label">Question 1 (MCQ) *</label><input type="text" id="at-q1" class="form-input" placeholder="Enter question..."/></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="mb-12">
+        <input type="text" id="at-o0" class="form-input" placeholder="Option A"/>
+        <input type="text" id="at-o1" class="form-input" placeholder="Option B"/>
+        <input type="text" id="at-o2" class="form-input" placeholder="Option C"/>
+        <input type="text" id="at-o3" class="form-input" placeholder="Option D"/>
+      </div>
+      <div class="form-group"><label class="form-label">Correct Option</label><select id="at-ans" class="form-select"><option value="0">Option A</option><option value="1">Option B</option><option value="2">Option C</option><option value="3">Option D</option></select></div>
+      <button class="btn btn-fill btn-full" onclick="createAdminTest()">Create Daily Test →</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/shared.js"></script>
+<script type="module">
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp, arrayUnion, Timestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { auth, db, callFn } from "./assets/services/firebase-client.js";
+import { DEFAULT_TEACHER_ACADEMY } from "./assets/services/training-service.js";
+import { DEFAULT_RULES as DEFAULT_SCORING_RULES } from "./assets/services/scoring-service.js";
+
+let state = {
+  students: [], teachers: [], courses: [], lessons: [], liveClasses: [],
+  categories: [], skills: [], tests: [], bankTests: [], assignments: [], submissions: [],
+  leaderboard: [], certificates: [], community: [], competitions: [], trainingPrograms: [], suspicious: []
+};
+let curTeacherFilter = 'pending';
+let curCourseFilter  = 'pending';
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    window.location.href = 'admin-login.html';
+    return;
+  }
+  showLoad('Verifying Admin Access...', 'Loading DoorSkill console');
+  try {
+    const admSnap = await getDoc(doc(db, 'admins', user.uid));
+    const usrSnap = await getDoc(doc(db, 'users', user.uid));
+    const isAdmin = admSnap.exists() || (usrSnap.exists() && usrSnap.data().role === 'admin');
+    if (!isAdmin) {
+      await signOut(auth);
+      window.location.href = 'admin-login.html';
+      return;
+    }
+    document.getElementById('adminEmailBadge').textContent = user.email || 'Admin';
+    await window.refreshAllData();
+    hideLoad();
+  } catch (e) {
+    hideLoad();
+    console.error(e);
+  }
+});
+
+async function safeGetAll(colName) {
+  try {
+    const snap = await getDocs(collection(db, colName));
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { return []; }
+}
+
+window.refreshAllData = async function() {
+  const [students, teachers, courses, lessons, liveClasses, categories, skills, tests, bankTests, assignments, submissions, leaderboard, certificates, community, competitions, trainingPrograms, suspicious] = await Promise.all([
+    safeGetAll('students'), safeGetAll('teachers'), safeGetAll('courses'),
+    safeGetAll('lessons'), safeGetAll('liveClasses'), safeGetAll('categories'),
+    safeGetAll('skills'), safeGetAll('dailyTests'), safeGetAll('testQuestionBank'), safeGetAll('assignments'),
+    safeGetAll('submissions'), safeGetAll('leaderboard'), safeGetAll('certificates'),
+    safeGetAll('community'), safeGetAll('competitions'), safeGetAll('trainingPrograms'), safeGetAll('suspiciousActivity')
+  ]);
+  state = { students, teachers, courses, lessons, liveClasses, categories, skills, tests, bankTests, assignments, submissions, leaderboard, certificates, community, competitions, trainingPrograms, suspicious };
+
+  // Overview stats
+  const pendT = teachers.filter(t => t.status === 'pending');
+  const apprT = teachers.filter(t => t.status === 'approved' || t.status === 'active');
+  const pendC = courses.filter(c => c.status === 'pending');
+  const pubC  = courses.filter(c => c.status === 'published' || c.status === 'approved');
+  const flagP = community.filter(p => p.status === 'flagged');
+
+  document.getElementById('st-students').textContent = students.length;
+  document.getElementById('st-pending-t').textContent = pendT.length;
+  document.getElementById('st-approved-t').textContent = apprT.length;
+  document.getElementById('st-courses').textContent = `${pubC.length} / ${courses.length}`;
+  document.getElementById('st-pending-c').textContent = pendC.length;
+  document.getElementById('st-tests').textContent = tests.length;
+  document.getElementById('st-certs').textContent = certificates.length;
+  document.getElementById('st-posts').textContent = community.length;
+
+  setBadge('sbPendingTeachers', pendT.length);
+  setBadge('sbPendingCourses', pendC.length);
+  setBadge('sbFlaggedPosts', flagP.length);
+  setBadge('sbSecurityFlags', suspicious.filter(s => s.status === 'open').length);
+
+  // Overview queues
+  document.getElementById('ovPendingTeachers').innerHTML = pendT.length === 0
+    ? '<p style="font-size:13px;color:var(--muted);">No pending teacher applications.</p>'
+    : pendT.slice(0, 5).map(t => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;">
+        <div><strong style="font-size:14px;">${t.fullName || 'Applicant'}</strong><div style="font-size:12px;color:var(--muted);">${(t.skills || []).join(', ') || t.category || ''}</div></div>
+        <button class="btn btn-fill btn-sm" onclick="openTeacherReview('${t.id}')">Review</button>
+      </div>`).join('');
+
+  document.getElementById('ovPendingCourses').innerHTML = pendC.length === 0
+    ? '<p style="font-size:13px;color:var(--muted);">No courses awaiting review.</p>'
+    : pendC.slice(0, 5).map(c => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;">
+        <div><strong style="font-size:14px;">${c.title || 'Course'}</strong><div style="font-size:12px;color:var(--muted);">By ${c.teacherName || 'Teacher'} · ${c.skillName || ''}</div></div>
+        <button class="btn btn-fill btn-sm" onclick="openCourseReview('${c.id}')">Review</button>
+      </div>`).join('');
+
+  renderTeachersTable();
+  window.renderStudentsTable();
+  renderCoursesTable();
+  renderLessonsAndLive();
+  renderCategoriesAndSkills();
+  renderTestsTable();
+  renderAssignmentsTables();
+  renderLeaderboardAndBadges();
+  renderCertificatesTable();
+  window.renderCommunityTable('flagged');
+  renderCompetitionsManager();
+  renderTrainingManager();
+  renderSecurityAndAudits();
+  loadScoringRules();
+  loadPlatformSettings();
+};
+
+function setBadge(id, n) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = n;
+  el.style.display = n > 0 ? 'inline-block' : 'none';
+}
+
+/* ══ TEACHERS ══ */
+window.filterTeachers = function(st, btn) {
+  curTeacherFilter = st;
+  document.querySelectorAll('#teacherFilterTabs .btn').forEach(b => b.className = 'btn btn-ghost btn-sm');
+  if (btn) btn.className = 'btn btn-fill btn-sm';
+  renderTeachersTable();
+};
+
+function renderTeachersTable() {
+  const rows = curTeacherFilter === 'all' ? state.teachers : state.teachers.filter(t => (t.status || 'pending') === curTeacherFilter);
+  const wrap = document.getElementById('teachersTableWrap');
+  if (rows.length === 0) { wrap.innerHTML = '<div class="empty-state p-24">No teacher applications in this filter.</div>'; return; }
+  wrap.innerHTML = `<table class="ds-table"><thead><tr><th>Name</th><th>Skills</th><th>Exp</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    ${rows.map(t => `<tr>
+      <td><strong>${t.fullName || '—'}</strong><div style="font-size:11px;color:var(--muted);">${t.phone || ''}</div></td>
+      <td>${(t.skills || []).join(', ') || t.category || '—'}</td>
+      <td>${t.experience || 0} yrs</td>
+      <td><span class="status-pill pill-${t.status === 'approved' ? 'approved' : t.status === 'rejected' ? 'rejected' : t.status === 'changes_required' ? 'changes' : 'pending'}">${t.status || 'pending'}</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick="openTeacherReview('${t.id}')">Review / Manage</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+window.openTeacherReview = function(uid) {
+  const t = state.teachers.find(x => x.id === uid);
+  if (!t) return;
+  document.getElementById('rmTitle').textContent = `Review Teacher: ${t.fullName || uid}`;
+  document.getElementById('rmDetails').innerHTML = `
+    <strong>Phone:</strong> ${t.phone || '—'}<br/>
+    <strong>Category:</strong> ${t.category || '—'}<br/>
+    <strong>Skills:</strong> ${(t.skills || []).join(', ') || '—'}<br/>
+    <strong>Experience:</strong> ${t.experience || 0} years<br/>
+    <strong>Bio:</strong> ${t.bio || '—'}<br/>
+    <strong>Qualifications:</strong> ${t.qualifications || '—'}<br/>
+    ${t.portfolioUrl ? `<strong>Portfolio:</strong> <a href="${t.portfolioUrl}" target="_blank" style="color:var(--rose);">${t.portfolioUrl}</a>` : ''}`;
+  document.getElementById('rmNote').value = t.reviewNote || '';
+  document.getElementById('rmApproveBtn').onclick = () => decideTeacher(uid, 'approved');
+  document.getElementById('rmChangesBtn').onclick = () => decideTeacher(uid, 'changes_required');
+  document.getElementById('rmRejectBtn').onclick  = () => decideTeacher(uid, 'rejected');
+  document.getElementById('reviewModal').classList.add('open');
+};
+
+async function decideTeacher(uid, status) {
+  const note = document.getElementById('rmNote').value.trim();
+  if ((status === 'rejected' || status === 'changes_required') && !note) {
+    showToast('Please add a review note explaining why.', 'warning');
+    return;
+  }
+  try {
+    const update = { status, reviewNote: note, reviewedAt: serverTimestamp() };
+    if (status === 'approved') update.approvedAt = serverTimestamp();
+    await updateDoc(doc(db, 'teachers', uid), update);
+    await updateDoc(doc(db, 'teacherApplications', uid), update).catch(() => {});
+    if (status === 'approved') {
+      await setDoc(doc(db, 'users', uid), { role: 'teacher' }, { merge: true });
+    }
+    await addDoc(collection(db, 'notifications', uid, 'items'), {
+      type: 'teacher_review',
+      title: status === 'approved' ? '🎉 Teacher Application Approved!' : 'Teacher Application Update',
+      message: status === 'approved' ? 'Congratulations! Your teacher dashboard is now unlocked.' : `Status: ${status}. ${note}`,
+      read: false,
+      createdAt: serverTimestamp()
+    }).catch(() => {});
+    closeReviewModal();
+    showToast(`Teacher ${status}!`, 'success');
+    await window.refreshAllData();
+  } catch (e) { showToast('Update failed: ' + e.message, 'error'); }
+}
+
+/* ══ STUDENTS ══ */
+window.renderStudentsTable = function() {
+  const q = (document.getElementById('studentSearch')?.value || '').trim().toLowerCase();
+  const rows = state.students.filter(s => !q || (s.fullName || '').toLowerCase().includes(q) || (s.phone || '').includes(q));
+  const wrap = document.getElementById('studentsTableWrap');
+  if (rows.length === 0) { wrap.innerHTML = '<div class="empty-state p-24">No students found.</div>'; return; }
+  wrap.innerHTML = `<table class="ds-table"><thead><tr><th>Student</th><th>Phone</th><th>Enrolled Skills</th><th>Points</th><th>Badges</th></tr></thead><tbody>
+    ${rows.map(s => `<tr>
+      <td><strong>${s.fullName || 'Student'}</strong></td>
+      <td>${s.phone || '—'}</td>
+      <td>${(s.enrolledSkills || []).join(', ') || 'None yet'}</td>
+      <td style="color:var(--rose);font-weight:700;">⭐ ${s.totalPoints || 0}</td>
+      <td>${(s.badges || []).length}</td>
+    </tr>`).join('')}
+  </tbody></table>`;
+};
+
+/* ══ COURSES ══ */
+window.filterCourses = function(st, btn) {
+  curCourseFilter = st;
+  document.querySelectorAll('#courseFilterTabs .btn').forEach(b => b.className = 'btn btn-ghost btn-sm');
+  if (btn) btn.className = 'btn btn-fill btn-sm';
+  renderCoursesTable();
+};
+
+function renderCoursesTable() {
+  const rows = curCourseFilter === 'all' ? state.courses : state.courses.filter(c => (c.status || 'pending') === curCourseFilter);
+  const wrap = document.getElementById('coursesTableWrap');
+  if (rows.length === 0) { wrap.innerHTML = '<div class="empty-state p-24">No courses in this filter.</div>'; return; }
+  wrap.innerHTML = `<table class="ds-table"><thead><tr><th>Course</th><th>Teacher</th><th>Skill / Cat</th><th>Lessons</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    ${rows.map(c => `<tr>
+      <td><strong>${c.thumbnail || '📚'} ${c.title || 'Untitled'}</strong></td>
+      <td>${c.teacherName || '—'}</td>
+      <td>${c.skillName || '—'} <div style="font-size:11px;color:var(--muted);">${c.skillCategory || ''}</div></td>
+      <td>${c.lessonCount || 0}</td>
+      <td><span class="status-pill pill-${c.status === 'published' ? 'published' : c.status === 'approved' ? 'approved' : c.status === 'rejected' ? 'rejected' : c.status === 'changes_required' ? 'changes' : 'pending'}">${c.status || 'pending'}</span></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="openCourseReview('${c.id}')">Review</button>
+        <button class="btn btn-ghost btn-sm" onclick="deleteItem('courses','${c.id}')">🗑️</button>
+      </td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+window.openCourseReview = function(cid) {
+  const c = state.courses.find(x => x.id === cid);
+  if (!c) return;
+  document.getElementById('rmTitle').textContent = `Review Course: ${c.title || cid}`;
+  document.getElementById('rmDetails').innerHTML = `
+    <strong>Teacher:</strong> ${c.teacherName || '—'}<br/>
+    <strong>Category / Skill:</strong> ${c.skillCategory || '—'} / ${c.skillName || '—'}<br/>
+    <strong>Level:</strong> ${c.difficulty || 'Beginner'} · <strong>Lessons:</strong> ${c.lessonCount || 0}<br/>
+    <strong>Description:</strong> ${c.description || '—'}`;
+  document.getElementById('rmNote').value = c.reviewNote || '';
+  document.getElementById('rmApproveBtn').onclick = () => decideCourse(cid, 'published');
+  document.getElementById('rmChangesBtn').onclick = () => decideCourse(cid, 'changes_required');
+  document.getElementById('rmRejectBtn').onclick  = () => decideCourse(cid, 'rejected');
+  document.getElementById('reviewModal').classList.add('open');
+};
+
+async function decideCourse(cid, status) {
+  const note = document.getElementById('rmNote').value.trim();
+  if ((status === 'rejected' || status === 'changes_required') && !note) {
+    showToast('Please enter a review note.', 'warning');
+    return;
+  }
+  try {
+    const update = { status, reviewNote: note, updatedAt: serverTimestamp() };
+    if (status === 'published') update.publishedAt = serverTimestamp();
+    await updateDoc(doc(db, 'courses', cid), update);
+    if (status === 'published') {
+      const lSnap = await getDocs(query(collection(db, 'lessons'), where('courseId', '==', cid)));
+      await Promise.all(lSnap.docs.filter(d => d.data().status !== 'rejected').map(d =>
+        updateDoc(doc(db, 'lessons', d.id), { status: 'published' }).catch(() => {})
+      ));
+    }
+    closeReviewModal();
+    showToast(`Course marked ${status}!`, 'success');
+    await window.refreshAllData();
+  } catch (e) { showToast('Failed to update course.', 'error'); }
+}
+
+/* ══ LESSONS & LIVE CLASSES ══ */
+function renderLessonsAndLive() {
+  const lw = document.getElementById('lessonsTableWrap');
+  lw.innerHTML = state.lessons.length === 0
+    ? '<p style="color:var(--muted);font-size:13px;">No lessons uploaded yet.</p>'
+    : `<table class="ds-table"><thead><tr><th>Lesson</th><th>Type</th><th>Course ID</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+        ${state.lessons.map(l => `<tr>
+          <td><strong>${l.title || 'Untitled'}</strong></td>
+          <td><span class="badge">${l.type || 'text'}</span></td>
+          <td style="font-size:11px;color:var(--muted);">${l.courseId || '—'}</td>
+          <td><span class="status-pill ${l.status === 'published' ? 'pill-published' : 'pill-pending'}">${l.status || 'pending'}</span></td>
+          <td>
+            <button class="btn btn-green btn-sm" onclick="approveLesson('${l.id}')">Publish</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteItem('lessons','${l.id}')">🗑️</button>
+          </td>
+        </tr>`).join('')}
+      </tbody></table>`;
+
+  const lcw = document.getElementById('liveClassesWrap');
+  lcw.innerHTML = state.liveClasses.length === 0
+    ? '<p style="color:var(--muted);font-size:13px;">No live classes scheduled yet.</p>'
+    : `<table class="ds-table"><thead><tr><th>Title</th><th>Skill</th><th>Instructor</th><th>Scheduled</th><th>Link</th><th></th></tr></thead><tbody>
+        ${state.liveClasses.map(lc => `<tr>
+          <td><strong>${lc.title}</strong></td><td>${lc.skill || '—'}</td><td>${lc.teacherName || '—'}</td>
+          <td>${lc.scheduledAt || '—'}</td>
+          <td><a href="${lc.meetingUrl}" target="_blank" style="color:var(--rose);font-weight:600;">Join Link ↗</a></td>
+          <td><button class="btn btn-ghost btn-sm" onclick="deleteItem('liveClasses','${lc.id}')">🗑️</button></td>
+        </tr>`).join('')}
+      </tbody></table>`;
+}
+
+window.approveLesson = async function(id) {
+  await updateDoc(doc(db, 'lessons', id), { status: 'published' });
+  showToast('Lesson published!', 'success');
+  await window.refreshAllData();
+};
+
+window.saveLiveClass = async function() {
+  const title = document.getElementById('lc-title').value.trim();
+  const skill = document.getElementById('lc-skill').value.trim();
+  const url   = document.getElementById('lc-url').value.trim();
+  const time  = document.getElementById('lc-time').value;
+  if (!title || !skill || !url) return showToast('Fill required fields.', 'warning');
+  await addDoc(collection(db, 'liveClasses'), {
+    title, skill, teacherName: document.getElementById('lc-teacher').value.trim() || 'DoorSkill Instructor',
+    scheduledAt: time, meetingUrl: url, status: 'published', createdAt: serverTimestamp()
+  });
+  document.getElementById('liveModal').classList.remove('open');
+  showToast('Live class scheduled!', 'success');
+  await window.refreshAllData();
+};
+
+/* ══ CATEGORIES & SKILLS ══ */
+function renderCategoriesAndSkills() {
+  const allCats = [...DS_CATEGORIES.map(c => ({ id: c.id, name: c.name })), ...state.categories.map(c => ({ id: c.id, name: c.name }))];
+  document.getElementById('newSkillCat').innerHTML = allCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+  document.getElementById('customCatsList').innerHTML = state.categories.length === 0
+    ? '<p style="font-size:13px;color:var(--muted);">6 built-in categories active. Add more anytime on the left.</p>'
+    : state.categories.map(c => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+        <span>${c.icon || '📚'} <strong>${c.name}</strong></span>
+        <button class="btn btn-ghost btn-sm" onclick="deleteItem('categories','${c.id}')">🗑️</button>
+      </div>`).join('');
+
+  document.getElementById('customSkillsList').innerHTML = state.skills.length === 0
+    ? '<p style="font-size:13px;color:var(--muted);">Default skills active. Add unlimited new skills on the left.</p>'
+    : state.skills.map(s => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+        <span>${s.icon || '⚡'} <strong>${s.name}</strong> <span class="badge">${s.categoryId}</span></span>
+        <button class="btn btn-ghost btn-sm" onclick="deleteItem('skills','${s.id}')">🗑️</button>
+      </div>`).join('');
+}
+
+window.addCategory = async function() {
+  const name = document.getElementById('newCatName').value.trim();
+  if (!name) return showToast('Enter category name.', 'warning');
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  await setDoc(doc(db, 'categories', slug), {
+    name, icon: document.getElementById('newCatIcon').value.trim() || '📚',
+    description: document.getElementById('newCatDesc').value.trim(),
+    slug, createdAt: serverTimestamp()
+  });
+  document.getElementById('newCatName').value = '';
+  showToast('Category added!', 'success');
+  await window.refreshAllData();
+};
+
+window.addSkill = async function() {
+  const name = document.getElementById('newSkillName').value.trim();
+  const catId = document.getElementById('newSkillCat').value;
+  if (!name || !catId) return showToast('Enter skill name and category.', 'warning');
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  await setDoc(doc(db, 'skills', slug), {
+    name, categoryId: catId, icon: document.getElementById('newSkillIcon').value.trim() || '⚡',
+    description: document.getElementById('newSkillDesc').value.trim(),
+    slug, courseCount: 0, enrolledCount: 0, createdAt: serverTimestamp()
+  });
+  document.getElementById('newSkillName').value = '';
+  showToast('Skill added!', 'success');
+  await window.refreshAllData();
+};
+
+/* ══ TESTS ══ */
+function renderTestsTable() {
+  const wrap = document.getElementById('testsTableWrap');
+  const combined = [...state.bankTests.map(t => ({ ...t, _col: 'testQuestionBank' })), ...state.tests.map(t => ({ ...t, _col: 'dailyTests' }))];
+  if (combined.length === 0) { wrap.innerHTML = '<div class="empty-state p-24">No tests yet. Click "+ Create Daily Test" above.</div>'; return; }
+  wrap.innerHTML = `<table class="ds-table"><thead><tr><th>Test Title</th><th>Audience</th><th>Skill</th><th>Questions</th><th>Action</th></tr></thead><tbody>
+    ${combined.map(t => `<tr>
+      <td><strong>${escapeHTML(t.title)}</strong></td><td><span class="badge">${escapeHTML(t.audience || 'student')}</span></td><td><span class="badge">${escapeHTML(t.skillId || '—')}</span></td><td>${(t.questions || []).length}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="deleteItem('${t._col}','${t.id}')">🗑️ Delete</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+window.createAdminTest = async function() {
+  const title = document.getElementById('at-title').value.trim();
+  const skill = document.getElementById('at-skill').value.trim();
+  const aud   = document.getElementById('at-aud').value;
+  const q1    = document.getElementById('at-q1').value.trim();
+  if (!title || !skill || !q1) return showToast('Fill required test fields.', 'warning');
+  const opts = [0, 1, 2, 3].map(i => document.getElementById(`at-o${i}`).value.trim() || `Option ${i + 1}`);
+  const ref = await addDoc(collection(db, 'testQuestionBank'), {
+    title, skillId: skill, audience: aud, createdBy: 'admin', durationSec: 600,
+    questions: [{ id: 'q_0', type: 'mcq', topic: skill, question: q1, options: opts, points: 10 }],
+    createdAt: serverTimestamp()
+  });
+  await setDoc(doc(db, 'testAnswerKeys', ref.id), {
+    answers: { q_0: { correctIndex: parseInt(document.getElementById('at-ans').value), points: 10 } },
+    createdBy: 'admin', updatedAt: serverTimestamp()
+  });
+  document.getElementById('admTestModal').classList.remove('open');
+  showToast('Secure test created (answer key locked server-side)!', 'success');
+  await window.refreshAllData();
+};
+
+/* ══ ASSIGNMENTS ══ */
+function renderAssignmentsTables() {
+  document.getElementById('admAssignmentsWrap').innerHTML = state.assignments.length === 0
+    ? '<p style="font-size:13px;color:var(--muted);">No assignments created yet.</p>'
+    : `<table class="ds-table"><thead><tr><th>Title</th><th>Skill</th><th>Type</th></tr></thead><tbody>
+        ${state.assignments.map(a => `<tr><td><strong>${a.title}</strong></td><td>${a.skillId || '—'}</td><td>${a.type || 'practical'}</td></tr>`).join('')}
+      </tbody></table>`;
+
+  document.getElementById('admSubmissionsWrap').innerHTML = state.submissions.length === 0
+    ? '<p style="font-size:13px;color:var(--muted);">No student submissions yet.</p>'
+    : `<table class="ds-table"><thead><tr><th>Student</th><th>Assignment</th><th>Status</th><th>Grade</th></tr></thead><tbody>
+        ${state.submissions.map(s => `<tr><td>${s.studentName || s.studentId}</td><td>${s.assignmentTitle || '—'}</td><td>${s.graded ? '✅ Graded' : '⏳ Pending'}</td><td>${s.grade ?? '—'}</td></tr>`).join('')}
+      </tbody></table>`;
+}
+
+/* ══ LEADERBOARD & BADGES ══ */
+function renderLeaderboardAndBadges() {
+  document.getElementById('badgeStudentSel').innerHTML = state.students.length === 0
+    ? '<option value="">No students yet</option>'
+    : state.students.map(s => `<option value="${s.id}">${s.fullName || s.phone || s.id}</option>`).join('');
+
+  const rows = [...state.students].sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0)).slice(0, 30);
+  document.getElementById('admLbWrap').innerHTML = rows.length === 0
+    ? '<div class="empty-state p-24">No student ranking data yet.</div>'
+    : `<table class="ds-table"><thead><tr><th>Rank</th><th>Student</th><th>Skills</th><th>Total Points</th><th>Badges</th></tr></thead><tbody>
+        ${rows.map((s, i) => `<tr><td><strong>#${i + 1}</strong></td><td>${s.fullName || 'Student'}</td><td>${(s.enrolledSkills || []).join(', ') || '—'}</td><td style="color:var(--rose);font-weight:800;">⭐ ${s.totalPoints || 0}</td><td>${(s.badges || []).join(', ') || 'None'}</td></tr>`).join('')}
+      </tbody></table>`;
+}
+
+window.awardBadge = async function() {
+  const uid = document.getElementById('badgeStudentSel').value;
+  const badge = document.getElementById('badgeTypeSel').value;
+  if (!uid) return showToast('Select a student.', 'warning');
+  await updateDoc(doc(db, 'students', uid), { badges: arrayUnion(badge) });
+  showToast('Badge awarded!', 'success');
+  await window.refreshAllData();
+};
+
+/* ══ CERTIFICATES ══ */
+function renderCertificatesTable() {
+  const wrap = document.getElementById('admCertsWrap');
+  if (state.certificates.length === 0) { wrap.innerHTML = '<div class="empty-state p-24">No certificates issued yet.</div>'; return; }
+  wrap.innerHTML = `<table class="ds-table"><thead><tr><th>Code</th><th>Student</th><th>Course</th><th>Issued</th><th>Action</th></tr></thead><tbody>
+    ${state.certificates.map(c => `<tr>
+      <td style="font-family:monospace;font-weight:700;color:var(--rose);">${c.certificateCode || '—'}</td>
+      <td>${c.studentName || '—'}</td><td>${c.courseName || '—'}</td><td>${formatDate(c.issuedAt)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="deleteItem('certificates','${c.id}')">Revoke</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+/* ══ COMMUNITY ══ */
+window.renderCommunityTable = function(filter, btn) {
+  if (btn) {
+    btn.parentElement.querySelectorAll('.btn').forEach(b => b.className = 'btn btn-ghost btn-sm');
+    btn.className = 'btn btn-fill btn-sm';
+  }
+  const rows = filter === 'all' ? state.community : state.community.filter(p => (p.status || 'active') === filter);
+  const wrap = document.getElementById('admCommunityWrap');
+  if (rows.length === 0) { wrap.innerHTML = '<div class="empty-state p-24">No posts in this queue.</div>'; return; }
+  wrap.innerHTML = `<table class="ds-table"><thead><tr><th>Post</th><th>Author</th><th>Skill</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    ${rows.map(p => `<tr>
+      <td><strong>${p.title || '—'}</strong><div style="font-size:12px;color:var(--muted);">${(p.content || '').slice(0, 80)}</div></td>
+      <td>${p.authorName || '—'}</td><td><span class="badge">${p.skillId || 'General'}</span></td>
+      <td><span class="status-pill ${p.status === 'flagged' ? 'pill-rejected' : 'pill-published'}">${p.status || 'active'}</span></td>
+      <td>
+        ${p.status === 'flagged' ? `<button class="btn btn-green btn-sm" onclick="moderatePost('${p.id}','active')">Restore</button>` : ''}
+        <button class="btn btn-sm" style="background:var(--red);color:#fff;" onclick="moderatePost('${p.id}','removed')">Remove</button>
+      </td>
+    </tr>`).join('')}
+  </tbody></table>`;
+};
+
+window.moderatePost = async function(id, status) {
+  await updateDoc(doc(db, 'community', id), { status });
+  showToast(`Post ${status}!`, 'success');
+  await window.refreshAllData();
+};
+
+/* ══ NOTIFICATIONS & SETTINGS ══ */
+window.sendBroadcastNotif = async function() {
+  const target = document.getElementById('notifTarget').value;
+  const title  = document.getElementById('notifTitle').value.trim();
+  const body   = document.getElementById('notifBody').value.trim();
+  if (!title || !body) return showMsg('admNotifMsg', 'error', 'Enter title and message.');
+  const btn = document.getElementById('sendNotifBtn');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  const uids = [];
+  if (target === 'students' || target === 'all') state.students.forEach(s => uids.push(s.id));
+  if (target === 'teachers' || target === 'all') state.teachers.forEach(t => uids.push(t.id));
+  await Promise.all(uids.map(uid => addDoc(collection(db, 'notifications', uid, 'items'), {
+    type: 'announcement', title, message: body, read: false, createdAt: serverTimestamp()
+  }).catch(() => {})));
+  btn.disabled = false; btn.textContent = 'Send Notification →';
+  document.getElementById('notifTitle').value = '';
+  document.getElementById('notifBody').value = '';
+  showMsg('admNotifMsg', 'success', `Sent notification to ${uids.length} user(s)!`);
+};
+
+async function loadPlatformSettings() {
+  try {
+    const sSnap = await getDoc(doc(db, 'settings', 'platform'));
+    if (sSnap.exists()) {
+      const d = sSnap.data();
+      document.getElementById('set-name').value = d.name || 'DoorSkill';
+      document.getElementById('set-tagline').value = d.tagline || 'Open the Door to Every Skill.';
+      document.getElementById('set-sub').value = d.supportingTagline || 'Learn. Practice. Teach. Achieve.';
+      document.getElementById('set-email').value = d.supportEmail || 'hello@doorskill.com';
+    }
+  } catch (e) {}
+}
+
+window.savePlatformSettings = async function() {
+  await setDoc(doc(db, 'settings', 'platform'), {
+    name: document.getElementById('set-name').value.trim(),
+    tagline: document.getElementById('set-tagline').value.trim(),
+    supportingTagline: document.getElementById('set-sub').value.trim(),
+    supportEmail: document.getElementById('set-email').value.trim(),
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+  showMsg('admSetMsg', 'success', 'Platform settings saved!');
+};
+
+/* ══ COMPETITIONS, TRAINING, SCORING, SECURITY ══ */
+function renderCompetitionsManager() {
+  const combined = [...state.bankTests, ...state.tests];
+  document.getElementById('cmp-test').innerHTML = combined.length === 0
+    ? '<option value="">Create a test first in Daily Tests & Bank</option>'
+    : combined.map(t => `<option value="${t.id}">${escapeHTML(t.title)} (${escapeHTML(t.skillId || 'General')})</option>`).join('');
+
+  const wrap = document.getElementById('admCompsWrap');
+  if (state.competitions.length === 0) { wrap.innerHTML = '<div class="empty-state p-24">No competitions scheduled yet.</div>'; return; }
+  wrap.innerHTML = `<table class="ds-table"><thead><tr><th>Title</th><th>Audience</th><th>Cadence</th><th>Skill</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    ${state.competitions.map(c => `<tr>
+      <td><strong>${escapeHTML(c.title)}</strong></td>
+      <td><span class="badge">${escapeHTML(c.audience || 'student')}</span></td>
+      <td>${escapeHTML(c.cadence || 'daily')}</td>
+      <td>${escapeHTML(c.skillId || 'Global')}</td>
+      <td><span class="status-pill ${c.status === 'published' ? 'pill-published' : 'pill-pending'}">${escapeHTML(c.status || 'active')}</span></td>
+      <td>
+        ${c.status !== 'published' ? `<button class="btn btn-green btn-sm" onclick="publishComp('${c.id}')">Publish Results</button>` : ''}
+        <button class="btn btn-ghost btn-sm" onclick="deleteItem('competitions','${c.id}')">🗑️</button>
+      </td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+window.createCompetition = async function() {
+  const title  = document.getElementById('cmp-title').value.trim();
+  const testId = document.getElementById('cmp-test').value;
+  if (!title || !testId) return showToast('Enter title and select a test.', 'warning');
+  const sVal = document.getElementById('cmp-start').value;
+  const eVal = document.getElementById('cmp-end').value;
+  await addDoc(collection(db, 'competitions'), {
+    title,
+    audience: document.getElementById('cmp-aud').value,
+    cadence: document.getElementById('cmp-cad').value,
+    skillId: document.getElementById('cmp-skill').value.trim() || 'Global',
+    testId,
+    durationSec: parseInt(document.getElementById('cmp-dur').value) || 600,
+    randomizeQuestions: true,
+    maxAttempts: 1,
+    status: 'active',
+    startAt: sVal ? Timestamp.fromDate(new Date(sVal)) : Timestamp.now(),
+    endAt: eVal ? Timestamp.fromDate(new Date(eVal)) : Timestamp.fromMillis(Date.now() + 7 * 86400000),
+    createdAt: serverTimestamp()
+  });
+  document.getElementById('cmp-title').value = '';
+  showToast('Competition scheduled!', 'success');
+  await window.refreshAllData();
+};
+
+window.publishComp = async function(compId) {
+  try {
+    const res = await callFn('publishCompetitionResults', { compId });
+    showToast(`Published results (${res.participantCount} participants)!`, 'success');
+    await window.refreshAllData();
+  } catch (e) { showToast(e.message || 'Publish failed (ensure Cloud Functions deployed).', 'error'); }
+};
+
+function renderTrainingManager() {
+  const wrap = document.getElementById('admTrainingWrap');
+  if (state.trainingPrograms.length === 0) { wrap.innerHTML = '<div class="empty-state p-24">No custom training programs in Firestore yet. Click "Seed Default Teacher Academy" above.</div>'; return; }
+  wrap.innerHTML = `<table class="ds-table"><thead><tr><th>Program</th><th>Audience</th><th>Modules</th><th>Action</th></tr></thead><tbody>
+    ${state.trainingPrograms.map(p => `<tr>
+      <td><strong>${escapeHTML(p.title)}</strong></td>
+      <td><span class="badge">${escapeHTML(p.audience || 'teacher')}</span></td>
+      <td>${(p.modules || []).length}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="deleteItem('trainingPrograms','${p.id}')">🗑️</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+window.seedTeacherAcademy = async function() {
+  await Promise.all(DEFAULT_TEACHER_ACADEMY.map(p => setDoc(doc(db, 'trainingPrograms', p.id), { ...p, createdAt: serverTimestamp() }, { merge: true })));
+  showToast('Default Teacher Academy seeded!', 'success');
+  await window.refreshAllData();
+};
+
+window.createTrainingProgram = async function() {
+  const title = document.getElementById('tr-title').value.trim();
+  const modsRaw = document.getElementById('tr-mods').value.trim();
+  if (!title || !modsRaw) return showToast('Enter title and at least one module.', 'warning');
+  const modules = modsRaw.split('\n').filter(Boolean).map((m, i) => ({ id: `mod_${i + 1}`, title: m.trim(), durationMin: 15, summary: '' }));
+  await addDoc(collection(db, 'trainingPrograms'), {
+    audience: document.getElementById('tr-aud').value,
+    title, description: document.getElementById('tr-desc').value.trim(),
+    modules, createdAt: serverTimestamp()
+  });
+  document.getElementById('tr-title').value = '';
+  document.getElementById('tr-mods').value = '';
+  showToast('Training program created!', 'success');
+  await window.refreshAllData();
+};
+
+async function loadScoringRules() {
+  try {
+    const snap = await getDoc(doc(db, 'scoringRules', 'default'));
+    const r = snap.exists() ? snap.data() : DEFAULT_SCORING_RULES;
+    document.getElementById('sr-base').value = r.student?.baseXpPerCorrect ?? 15;
+    document.getElementById('sr-streak').value = r.student?.streakBonusPerDay ?? 5;
+    document.getElementById('sr-maxstreak').value = r.student?.maxStreakBonus ?? 50;
+    document.getElementById('sr-perf').value = r.student?.perfectAccuracyBonus ?? 25;
+    const tw = r.teacher?.weights || DEFAULT_SCORING_RULES.teacher.weights;
+    document.getElementById('tw-comp').value = tw.completionOutcome ?? 0.30;
+    document.getElementById('tw-pass').value = tw.assessmentPassRate ?? 0.25;
+    document.getElementById('tw-feed').value = tw.verifiedFeedback ?? 0.20;
+    document.getElementById('tw-audit').value = tw.qualityAudit ?? 0.15;
+    document.getElementById('tw-acad').value = tw.academyAndChallenges ?? 0.10;
+  } catch {}
+}
+
+window.saveScoringRules = async function() {
+  await setDoc(doc(db, 'scoringRules', 'default'), {
+    student: {
+      baseXpPerCorrect: parseInt(document.getElementById('sr-base').value) || 15,
+      streakBonusPerDay: parseInt(document.getElementById('sr-streak').value) || 5,
+      maxStreakBonus: parseInt(document.getElementById('sr-maxstreak').value) || 50,
+      perfectAccuracyBonus: parseInt(document.getElementById('sr-perf').value) || 25
+    },
+    teacher: {
+      weights: {
+        completionOutcome: parseFloat(document.getElementById('tw-comp').value) || 0.30,
+        assessmentPassRate: parseFloat(document.getElementById('tw-pass').value) || 0.25,
+        verifiedFeedback: parseFloat(document.getElementById('tw-feed').value) || 0.20,
+        qualityAudit: parseFloat(document.getElementById('tw-audit').value) || 0.15,
+        academyAndChallenges: parseFloat(document.getElementById('tw-acad').value) || 0.10
+      }
+    },
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+  showMsg('admRulesMsg', 'success', 'Scoring rules updated!');
+};
+
+function renderSecurityAndAudits() {
+  const secWrap = document.getElementById('admSecurityWrap');
+  secWrap.innerHTML = state.suspicious.length === 0
+    ? '<p style="font-size:13px;color:var(--muted);">No suspicious activity alerts detected.</p>'
+    : `<table class="ds-table"><thead><tr><th>User UID</th><th>Flags</th><th>Time / Acc</th><th>Status</th><th>Action</th></tr></thead><tbody>
+        ${state.suspicious.map(f => `<tr>
+          <td style="font-family:monospace;font-size:12px;">${escapeHTML(f.uid)}</td>
+          <td>${(f.flags || []).map(x => `<span class="badge">${escapeHTML(x)}</span>`).join(' ')}</td>
+          <td>${Math.round((f.timeSpentMs || 0) / 1000)}s · ${f.accuracyPct || 0}%</td>
+          <td><span class="status-pill ${f.status === 'open' ? 'pill-rejected' : 'pill-published'}">${escapeHTML(f.status || 'open')}</span></td>
+          <td>${f.status === 'open' ? `<button class="btn btn-outline btn-sm" onclick="resolveFlag('${f.id}')">Mark Reviewed</button>` : 'Done'}</td>
+        </tr>`).join('')}
+      </tbody></table>`;
+
+  const appr = state.teachers.filter(t => t.status === 'approved' || t.status === 'active');
+  document.getElementById('auditTeacherSel').innerHTML = appr.length === 0
+    ? '<option value="">No approved teachers yet</option>'
+    : appr.map(t => `<option value="${t.id}">${escapeHTML(t.fullName || t.id)}</option>`).join('');
+}
+
+window.resolveFlag = async function(id) {
+  await updateDoc(doc(db, 'suspiciousActivity', id), { status: 'reviewed', reviewedAt: serverTimestamp() });
+  showToast('Flag marked reviewed.', 'info');
+  await window.refreshAllData();
+};
+
+window.submitTeacherAudit = async function() {
+  const teacherId = document.getElementById('auditTeacherSel').value;
+  const auditScore = parseInt(document.getElementById('auditScoreIn').value) || 0;
+  const note = document.getElementById('auditNoteIn').value.trim();
+  if (!teacherId) return showToast('Select a teacher.', 'warning');
+  await addDoc(collection(db, 'teacherEvaluations'), {
+    teacherId, type: 'admin_audit', auditScore, note, createdAt: serverTimestamp()
+  });
+  try {
+    const res = await callFn('recomputeTeacherScore', { teacherId });
+    showToast(`Audit saved! Updated Teacher Quality Score: ${res.qualityScore}/100`, 'success');
+  } catch {
+    showToast('Audit saved (deploy Cloud Functions to auto-recompute score).', 'info');
+  }
+};
+
+window.deleteItem = async function(col, id) {
+  if (!confirm('Delete this item?')) return;
+  await deleteDoc(doc(db, col, id));
+  showToast('Deleted.', 'info');
+  await window.refreshAllData();
+};
+
+window.adminLogout = async function() {
+  await signOut(auth);
+  DS.clear();
+  window.location.href = 'admin-login.html';
+};
+</script>
+<script>
+function openPage(id, btn) {
+  document.querySelectorAll('.adm-page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id)?.classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const titleMap = {
+    'adm-overview': 'Dashboard Overview', 'adm-teachers': 'Teacher Applications',
+    'adm-students': 'Students & Performance', 'adm-courses': 'Course Review',
+    'adm-lessons': 'Lessons & Live Classes', 'adm-categories': 'Categories & Skills',
+    'adm-tests': 'Daily Tests', 'adm-assignments': 'Assignments & Grading',
+    'adm-leaderboard': 'Leaderboard & Badges', 'adm-certificates': 'Certificates',
+    'adm-community': 'Community Moderation', 'adm-notifications': 'Notifications',
+    'adm-settings': 'Platform Settings', 'adm-competitions': 'Competitions & Challenges',
+    'adm-training': 'Training Programs & Academy', 'adm-scoring': 'Scoring Rules & Fairness',
+    'adm-security': 'Suspicious Activity & Audits'
+  };
+  document.getElementById('topbarPageTitle').textContent = titleMap[id] || 'Admin';
+  document.getElementById('admSidebar').classList.remove('open');
+  document.getElementById('admOverlay').classList.remove('show');
+}
+function toggleAdminSidebar() {
+  document.getElementById('admSidebar').classList.toggle('open');
+  document.getElementById('admOverlay').classList.toggle('show');
+}
+function closeReviewModal() {
+  document.getElementById('reviewModal').classList.remove('open');
+}
+</script>
+</body>
+</html>
