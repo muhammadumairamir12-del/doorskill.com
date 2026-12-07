@@ -1146,4 +1146,41 @@ footer.ds-footer::before {
   .search-submit { width: 100%; justify-content: center; }
   .hero-content h1 { font-size: 2.2rem; }
   .footer-bottom { flex-direction: column; text-align: center; }
+  .cookie-banner { left: 12px; right: 12px; bottom: 12px; flex-direction: column; align-items: stretch; text-align: center; }
+  .cookie-banner-actions { justify-content: center; }
+}
+
+/* ══ COOKIE CONSENT BANNER ══ */
+.cookie-banner {
+  position: fixed;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  max-width: 720px;
+  margin: 0 auto;
+  background: #ffffff;
+  color: var(--dark);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 18px;
+  box-shadow: 0 14px 40px rgba(26, 10, 20, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 9990;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.cookie-banner-text a { color: var(--rose-dk); font-weight: 700; text-decoration: underline; }
+.cookie-banner-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+/* ══ ANTI-SPAM HONEYPOT ══ */
+.ds-hp {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }

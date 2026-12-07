@@ -41,121 +41,83 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 
 setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-const SESSION_KEYS = ["uid", "role", "name", "photo", "status", "email"];
+import {
+  clearSession,
+  friendlyAuthError,
+  isValidEmail,
+  checkPassword,
+  getSafeRedirect,
+  basePath,
+  dashboardPath,
+  finalizeAuthWithDeps
+} from "./auth-core.js";
 
-export function clearSession() {
-  SESSION_KEYS.forEach(key => localStorage.removeItem("ds_" + key));
-}
-
-/* ── Friendly error messages ─────────────────────────────────────── */
-const ERROR_MESSAGES = {
-  "auth/invalid-email": "That email address doesn’t look valid. Please check it.",
-  "auth/user-disabled": "This account has been disabled. Please contact support.",
-  "auth/user-not-found": "No DoorSkill account was found for that email.",
-  "auth/wrong-password": "Incorrect email or password. Please try again.",
-  "auth/invalid-credential": "Incorrect email or password. Please try again.",
-  "auth/invalid-login-credentials": "Incorrect email or password. Please try again.",
-  "auth/email-already-in-use": "An account with this email already exists. Try signing in instead.",
-  "auth/weak-password": "That password is too weak. Use at least 8 characters with letters and numbers.",
-  "auth/too-many-requests": "Too many attempts. Please wait a few minutes and try again.",
-  "auth/network-request-failed": "Network error. Check your connection and try again.",
-  "auth/popup-blocked": "Your browser blocked the Google sign-in window. Please allow popups or try again.",
-  "auth/popup-closed-by-user": "Google sign-in was cancelled.",
-  "auth/cancelled-popup-request": "Google sign-in was cancelled.",
-  "auth/operation-not-allowed": "This sign-in method isn’t enabled yet. Please contact support.",
-  "auth/account-exists-with-different-credential": "An account already exists with this email using a different sign-in method.",
-  "auth/requires-recent-login": "Please sign in again to continue.",
-  "auth/unauthorized-domain": "This domain isn’t authorized for sign-in yet. Please contact support."
+export {
+  clearSession,
+  friendlyAuthError,
+  isValidEmail,
+  checkPassword,
+  getSafeRedirect,
+  dashboardPath
 };
-
-export function friendlyAuthError(error) {
-  if (!error) return "Something went wrong. Please try again.";
-  const code = error.code || "";
-  if (ERROR_MESSAGES[code]) return ERROR_MESSAGES[code];
-  if (code.startsWith("auth/")) return "Sign-in failed. Please try again.";
-  return error.message || "Something went wrong. Please try again.";
-}
-
-/* ── Validation ──────────────────────────────────────────────────── */
-export function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
-}
-
-export function checkPassword(password) {
-  const value = String(password || "");
-  if (value.length < 8) return "Password must be at least 8 characters.";
-  if (!/[a-z]/.test(value)) return "Password must include a lowercase letter.";
-  if (!/[A-Z]/.test(value)) return "Password must include an uppercase letter.";
-  if (!/[0-9]/.test(value)) return "Password must include a number.";
-  return "";
-}
-
-/* ── Redirect helpers ────────────────────────────────────────────── */
-export function getSafeRedirect() {
-  const params = new URLSearchParams(window.location.search);
-  const raw = params.get("redirect") || params.get("next");
-  if (!raw) return "";
-  try {
-    const url = new URL(raw, window.location.href);
-    if (!["http:", "https:", "file:"].includes(url.protocol)) return "";
-    if (url.origin !== window.location.origin) return "";
-    return url.pathname + url.search + url.hash;
-  } catch {
-    return "";
-  }
-}
-
-function basePath() {
-  return window.location.pathname.includes("/auth/") ? "../" : "";
-}
-
-export function dashboardPath(role) {
-  const base = basePath();
-  if (role === "admin") return base + "admin.html";
-  if (role === "teacher") return base + "dashboard/teacher.html";
-  return base + "dashboard/student.html";
-}
 
 /* ── User profile ────────────────────────────────────────────────── */
 export async function ensureUserProfile(user, extra = {}) {
   if (!user) throw new Error("No authenticated user.");
-  const userRef = doc(db, "users", user.uid);
-  const snap = await getDoc(userRef);
   const email = user.email || "";
-  const fullName =
+  const fallbackName =
     (extra.fullName && String(extra.fullName).trim()) ||
-    snap.data()?.fullName ||
     user.displayName ||
     (email ? email.split("@")[0] : "DoorSkill Learner");
-  const photoURL = user.photoURL || snap.data()?.photoURL || "";
+  const fallbackPhoto = user.photoURL || "";
 
-  if (!snap.exists()) {
-    const profile = {
+  try {
+    const userRef = doc(db, "users", user.uid);
+    const snap = await getDoc(userRef);
+    const fullName =
+      (extra.fullName && String(extra.fullName).trim()) ||
+      snap.data()?.fullName ||
+      fallbackName;
+    const photoURL = user.photoURL || snap.data()?.photoURL || "";
+
+    if (!snap.exists()) {
+      const profile = {
+        uid: user.uid,
+        fullName,
+        email,
+        photoURL,
+        role: "student",
+        createdAt: serverTimestamp(),
+        lastLoginAt: serverTimestamp(),
+        accountStatus: "active"
+      };
+      await setDoc(userRef, profile);
+      return { ...profile, fullName, email, photoURL };
+    }
+
+    const existing = snap.data() || {};
+    const updates = {};
+    if (!existing.uid) updates.uid = user.uid;
+    if (!existing.role) updates.role = "student";
+    if (!existing.fullName && fullName) updates.fullName = fullName;
+    if (!existing.email && email) updates.email = email;
+    if (!existing.photoURL && photoURL) updates.photoURL = photoURL;
+    if (!existing.accountStatus) updates.accountStatus = "active";
+    updates.lastLoginAt = serverTimestamp();
+    await updateDoc(userRef, updates);
+
+    return { ...existing, ...updates, fullName: existing.fullName || fullName, email: existing.email || email };
+  } catch (err) {
+    console.warn("ensureUserProfile fallback:", err?.code || err?.message || err);
+    return {
       uid: user.uid,
-      fullName,
+      fullName: fallbackName,
       email,
-      photoURL,
+      photoURL: fallbackPhoto,
       role: "student",
-      createdAt: serverTimestamp(),
-      lastLoginAt: serverTimestamp(),
       accountStatus: "active"
     };
-    await setDoc(userRef, profile);
-    return { ...profile, fullName, email, photoURL };
   }
-
-  const existing = snap.data() || {};
-  const updates = {};
-  if (!existing.uid) updates.uid = user.uid;
-  if (!existing.role) updates.role = "student";
-  if (!existing.fullName && fullName) updates.fullName = fullName;
-  if (!existing.email && email) updates.email = email;
-  if (!existing.photoURL && photoURL) updates.photoURL = photoURL;
-  if (!existing.accountStatus) updates.accountStatus = "active";
-  updates.lastLoginAt = serverTimestamp();
-  await updateDoc(userRef, updates);
-
-  return { ...existing, ...updates, fullName: existing.fullName || fullName, email: existing.email || email };
 }
 
 async function readRole(user) {
@@ -209,35 +171,19 @@ async function ensureStudentRecord(user, profile) {
   } catch {}
 }
 
-function writeSession(user, profile, role, teacherStatus) {
-  localStorage.setItem("ds_uid", user.uid);
-  localStorage.setItem("ds_role", role);
-  localStorage.setItem("ds_name", profile.fullName || user.displayName || "");
-  localStorage.setItem("ds_email", user.email || profile.email || "");
-  localStorage.setItem("ds_photo", user.photoURL || profile.photoURL || "");
-  if (role === "teacher") localStorage.setItem("ds_status", teacherStatus || "pending");
-}
-
 /**
  * Loads/creates the profile, applies the session, and returns the
  * destination to navigate to.
  */
 export async function finalizeAuth(user, extra = {}) {
-  const profile = await ensureUserProfile(user, extra);
-  const { role, teacherStatus } = await readRole(user);
-
-  if (teacherStatus === "banned") {
-    await signOut(auth);
-    clearSession();
-    const err = new Error("This account has been disabled. Please contact support.");
-    err.code = "doorskill/account-banned";
-    throw err;
-  }
-
-  writeSession(user, profile, role, teacherStatus);
-  if (role === "student") await ensureStudentRecord(user, profile);
-  const target = getSafeRedirect() || dashboardPath(role);
-  return { profile, role, teacherStatus, target };
+  return finalizeAuthWithDeps(user, extra, {
+    ensureUserProfile,
+    readRole,
+    ensureStudentRecord,
+    signOutFn: () => signOut(auth),
+    storage: typeof localStorage !== "undefined" ? localStorage : null,
+    loc: typeof window !== "undefined" ? window.location : null
+  });
 }
 
 /* ── Sign-in methods ─────────────────────────────────────────────── */

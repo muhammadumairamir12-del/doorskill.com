@@ -1,4 +1,8 @@
 {
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js && npm --prefix cloudflare/worker test"
+  },
   "dependencies": {
     "firebase": "^13.4.0"
   }

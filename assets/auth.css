@@ -55,7 +55,8 @@
   box-shadow: 0 10px 30px rgba(244, 63, 94, .12);
 }
 
-.auth-brand h1 {
+.auth-brand h1,
+.auth-brand .auth-brand-heading {
   font-family: 'Playfair Display', serif;
   font-size: clamp(2rem, 3.2vw, 2.9rem);
   font-weight: 900;
@@ -63,7 +64,8 @@
   color: var(--dark);
   margin-bottom: 14px;
 }
-.auth-brand h1 em {
+.auth-brand h1 em,
+.auth-brand .auth-brand-heading em {
   font-style: normal;
   color: var(--rose);
 }

@@ -3,8 +3,8 @@ self.addEventListener('push', function(event) {
     const data = event.data.json();
     const options = {
       body: data.body,
-      icon: '/icon.png',
-      badge: '/badge.png',
+      icon: '/assets/logo.png',
+      badge: '/assets/logo.png',
       vibrate: [100, 50, 100],
       data: {
         dateOfArrival: Date.now(),

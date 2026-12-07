@@ -3,6 +3,15 @@
    Global Free Learning Platform
    ═══════════════════════════════════════════════════════════════════ */
 
+/* ══ FORCE HTTPS REDIRECT (PRODUCTION) ══ */
+(function enforceHttps() {
+  if (typeof window === 'undefined' || !window.location) return;
+  const { protocol, hostname, host, pathname, search, hash } = window.location;
+  if (protocol === 'http:' && hostname !== 'localhost' && hostname !== '127.0.0.1') {
+    window.location.replace('https://' + host + pathname + search + hash);
+  }
+})();
+
 /* ══ FIREBASE CONFIG ══ */
 /* Canonical values live in assets/firebase-config.js. Load it synchronously
    here so every page that already includes shared.js keeps working without
@@ -235,7 +244,7 @@ function getNavHTML(activePage = '', basePath = '') {
   return `
 <nav class="ds-nav" id="dsNavbar">
   <a href="${basePath}index.html" class="nav-logo">
-    <img src="${basePath}assets/logo.png" alt="DoorSkill Logo">
+    <img src="${basePath}assets/logo.webp" alt="DoorSkill Logo" width="38" height="38">
     <span class="nav-logo-text">DoorSkill</span>
   </a>
   <ul class="nav-links">${linksHTML}</ul>
@@ -256,7 +265,7 @@ function getFooterHTML(basePath = '') {
   <div class="footer-grid">
     <div class="footer-brand">
       <a href="${basePath}index.html" class="nav-logo" style="margin-bottom:0;">
-        <img src="${basePath}assets/logo.png" alt="DoorSkill Logo" style="filter:brightness(0) invert(1);height:34px;">
+        <img src="${basePath}assets/logo.webp" alt="DoorSkill Logo" width="34" height="34" style="filter:brightness(0) invert(1);height:34px;width:34px;">
         <span class="nav-logo-text" style="color:#fff;">DoorSkill</span>
       </a>
       <p>A completely free global learning platform where anyone can learn any skill and share knowledge with the world.</p>
@@ -342,10 +351,61 @@ function initPasswordToggles() {
   });
 }
 
+/* ══ COOKIE CONSENT BANNER ══ */
+function initCookieConsent() {
+  if (typeof localStorage === 'undefined' || localStorage.getItem('ds_cookie_consent')) return;
+  const base = getBasePath();
+  const bar = document.createElement('aside');
+  bar.id = 'dsCookieBanner';
+  bar.className = 'cookie-banner';
+  bar.setAttribute('role', 'dialog');
+  bar.setAttribute('aria-label', 'Cookie consent');
+  bar.innerHTML = `
+    <div class="cookie-banner-text">
+      We use essential cookies and local storage to keep you signed in and save your learning progress.
+      <a href="${base}pages/privacy.html">Privacy Policy</a>
+    </div>
+    <div class="cookie-banner-actions">
+      <button type="button" class="btn btn-outline btn-sm" id="dsCookieEssential">Essential Only</button>
+      <button type="button" class="btn btn-fill btn-sm" id="dsCookieAccept">Accept</button>
+    </div>`;
+  document.body.appendChild(bar);
+  const dismiss = val => {
+    localStorage.setItem('ds_cookie_consent', val);
+    bar.remove();
+  };
+  document.getElementById('dsCookieEssential').addEventListener('click', () => dismiss('essential'));
+  document.getElementById('dsCookieAccept').addEventListener('click', () => dismiss('accepted'));
+}
+
+/* ══ FORM ANTI-SPAM (HONEYPOT + VALIDATION) ══ */
+function initFormAntiSpam() {
+  document.querySelectorAll('form:not(.auth-form)').forEach(form => {
+    if (form.querySelector('input[name="ds_hp_website"]')) return;
+    const hp = document.createElement('input');
+    hp.type = 'text';
+    hp.name = 'ds_hp_website';
+    hp.className = 'ds-hp';
+    hp.tabIndex = -1;
+    hp.autocomplete = 'new-password';
+    hp.setAttribute('data-lpignore', 'true');
+    hp.setAttribute('aria-hidden', 'true');
+    form.appendChild(hp);
+    form.addEventListener('submit', e => {
+      if (hp.value && hp.value.trim() !== '') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, true);
+  });
+}
+
 /* ══ INIT ALL SHARED BEHAVIORS ══ */
 document.addEventListener('DOMContentLoaded', () => {
   initNavScroll();
   initMobileMenu();
   initScrollReveal();
   initPasswordToggles();
+  initCookieConsent();
+  initFormAntiSpam();
 });

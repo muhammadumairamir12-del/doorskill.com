@@ -1,9 +1,20 @@
 User-agent: *
-Allow: /
-Disallow: /admin.html
-Disallow: /admin-login.html
-Disallow: /dashboard/
-Disallow: /pages/chat.html
-Disallow: /pages/call.html
+Allow: /index.html
+Allow: /pages/explore.html
+Allow: /pages/categories.html
+Allow: /pages/category.html
+Allow: /pages/competitions.html
+Allow: /pages/how-it-works.html
+Allow: /pages/compare.html
+Allow: /pages/community.html
+Allow: /pages/leaderboard.html
+Allow: /pages/certificates.html
+Allow: /pages/about.html
+Allow: /pages/course.html
+Allow: /pages/skill.html
+Allow: /pages/privacy.html
+Allow: /pages/terms.html
+Allow: /auth/signup.html
+Allow: /auth/teacher-apply.html
 
-Sitemap: https://doorskill.com/sitemap.xml
+Sitemap: https://www.doorskill.com/sitemap.xml
