@@ -32,14 +32,14 @@ service cloud.firestore {
       allow read: if isOwner(uid) || isAdmin();
       allow create: if isOwner(uid) &&
         request.resource.data.uid == uid &&
-        request.resource.data.role in ['student', 'teacher'] &&
-        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.role == 'student' &&
+        (!('email' in request.resource.data) || request.auth.token.email == null || request.resource.data.email.lower() == request.auth.token.email.lower()) &&
         (!('accountStatus' in request.resource.data) || request.resource.data.accountStatus == 'active');
       allow update: if isAdmin() || (
         isOwner(uid) &&
         request.resource.data.uid == uid &&
         (!('role' in resource.data)
-          ? request.resource.data.role in ['student', 'teacher']
+          ? request.resource.data.role == 'student'
           : (request.resource.data.role == resource.data.role && request.resource.data.role != 'admin')) &&
         (!('email' in resource.data) || request.resource.data.email == resource.data.email) &&
         (!('accountStatus' in resource.data) || request.resource.data.accountStatus == resource.data.accountStatus)
@@ -105,7 +105,8 @@ service cloud.firestore {
     }
     match /testAnswerKeys/{testId} {
       allow read: if false; // Never expose answer keys to clients
-      allow create, update: if isAdmin() || isApprovedTeacher();
+      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.createdBy == request.auth.uid);
+      allow update: if isAdmin() || (isApprovedTeacher() && resource.data.createdBy == request.auth.uid);
       allow delete: if isAdmin();
     }
 
@@ -170,7 +171,11 @@ service cloud.firestore {
         request.resource.data.status == resource.data.status
       ) || (
         isSignedIn() &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enrolledCount'])
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enrolledCount']) &&
+        request.resource.data.enrolledCount is int &&
+        (!('enrolledCount' in resource.data)
+          ? request.resource.data.enrolledCount == 1
+          : request.resource.data.enrolledCount == resource.data.enrolledCount + 1)
       );
       allow delete: if isAdmin() || (
         isSignedIn() &&
@@ -186,11 +191,12 @@ service cloud.firestore {
         request.resource.data.teacherId == request.auth.uid &&
         request.resource.data.status == 'pending'
       );
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+      allow update: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid && request.resource.data.status == resource.data.status);
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
     }
 
     match /enrollments/{id} {
-      allow read: if isSignedIn();
+      allow read: if isSignedIn() && (resource.data.studentId == request.auth.uid || isApprovedTeacher() || isAdmin());
       allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
       allow update: if isSignedIn() && (resource.data.studentId == request.auth.uid || isAdmin());
       allow delete: if isAdmin();
@@ -206,7 +212,7 @@ service cloud.firestore {
 
     match /assignments/{id} {
       allow read: if isSignedIn();
-      allow create: if isAdmin() || isApprovedTeacher();
+      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.teacherId == request.auth.uid);
       allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
     }
 
@@ -250,7 +256,7 @@ service cloud.firestore {
 
     match /reports/{reportId} {
       allow read, update, delete: if isAdmin();
-      allow create: if isSignedIn();
+      allow create: if isSignedIn() && (!('reporterId' in request.resource.data) || request.resource.data.reporterId == request.auth.uid);
     }
 
     match /notifications/{uid}/items/{notifId} {

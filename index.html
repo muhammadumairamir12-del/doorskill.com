@@ -66,17 +66,6 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
 <link rel="stylesheet" href="assets/shared.css"/>
 <style>
-/* ── HERO FLOATERS ── */
-.floater{position:absolute;background:#fff;border-radius:16px;border:1.5px solid var(--border);padding:10px 14px;box-shadow:0 8px 32px rgba(244,63,94,.12);display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--dark);white-space:nowrap;z-index:1;}
-.floater-icon{font-size:20px;}
-.floater-sub{font-size:10px;color:var(--muted);margin-top:1px;font-weight:400;}
-.fl-1{top:22%;left:2%;animation:float1 6s ease-in-out infinite;}
-.fl-2{top:15%;right:2%;animation:float2 7s ease-in-out infinite;}
-.fl-3{bottom:30%;left:1%;animation:float1 8s ease-in-out infinite 1s;}
-.fl-4{bottom:24%;right:2%;animation:float2 6.5s ease-in-out infinite .5s;}
-.fl-5{top:50%;left:0%;animation:float1 9s ease-in-out infinite 2s;}
-@keyframes float1{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
-@keyframes float2{0%,100%{transform:translateY(0);}50%{transform:translateY(10px);}}
 /* ── POPULAR TAGS ── */
 .popular-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;animation:fadeUp .8s .45s ease both;}
 .popular-tags span{font-size:13px;color:var(--muted);font-weight:500;}
@@ -136,9 +125,9 @@
 .cta-btn-ol{padding:14px 32px;border-radius:10px;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:8px;}
 .cta-btn-ol:hover{background:rgba(255,255,255,.15);border-color:#fff;}
 /* RESPONSIVE */
-@media(max-width:900px){.fl-1,.fl-3,.fl-5{display:none;}.ps-grid{grid-template-columns:1fr 1fr;}.trust-grid{grid-template-columns:1fr 1fr;}.teach-grid{grid-template-columns:1fr;}.teach-mockup{display:none;}}
+@media(max-width:900px){.ps-grid{grid-template-columns:1fr 1fr;}.trust-grid{grid-template-columns:1fr 1fr;}.teach-grid{grid-template-columns:1fr;}.teach-mockup{display:none;}}
 @media(max-width:768px){.ps-grid{grid-template-columns:1fr 1fr;}.trust-grid{grid-template-columns:1fr 1fr;}}
-@media(max-width:600px){.fl-2,.fl-4{display:none;}.trust-grid{grid-template-columns:1fr;}.cta-btns{flex-direction:column;align-items:center;}.hero-btns{flex-direction:column;align-items:center;}}
+@media(max-width:600px){.trust-grid{grid-template-columns:1fr;}.cta-btns{flex-direction:column;align-items:center;}.hero-btns{flex-direction:column;align-items:center;}}
 </style>
 </head>
 <body>
@@ -184,28 +173,6 @@
   <div class="blob blob-2"></div>
   <div class="blob blob-3"></div>
   <div class="blob blob-4"></div>
-
-  <!-- Floating edu bubbles -->
-  <div class="floater fl-1">
-    <div class="floater-icon">💻</div>
-    <div><div>Web Development</div><div class="floater-sub">12 Courses · Free</div></div>
-  </div>
-  <div class="floater fl-2">
-    <div class="floater-icon">🎓</div>
-    <div><div>Ahmed Raza</div><div class="floater-sub">Teacher · Python</div></div>
-  </div>
-  <div class="floater fl-3">
-    <div class="floater-icon">📚</div>
-    <div><div>1,247 learning now</div><div class="floater-sub">Join them!</div></div>
-  </div>
-  <div class="floater fl-4">
-    <div class="floater-icon">🏆</div>
-    <div><div>Certificate Earned!</div><div class="floater-sub">Graphic Design</div></div>
-  </div>
-  <div class="floater fl-5">
-    <div class="floater-icon">📡</div>
-    <div><div>Live Class Today</div><div class="floater-sub">Digital Marketing</div></div>
-  </div>
 
   <div class="hero-content">
     <!-- Badge -->
