@@ -29,6 +29,20 @@ test('index.html has canonical, hreflang, JSON-LD, preconnect, and single h1', (
   assert.match(html, /SiteNavigationElement/i);
   assert.match(html, /rel=["']preconnect["']/i);
   assert.equal((html.match(/<h1[\s>]/gi) || []).length, 1);
+  assert.doesNotMatch(html, /10,000\+|1,500\+|1,247/, 'index.html should not contain fake hardcoded traffic/enrollment stats');
+});
+
+test('all public articles in pages/articles/ have canonical, hreflang, Article schema, and single h1', () => {
+  const articles = fs.readdirSync('pages/articles').filter(f => f.endsWith('.html'));
+  assert.ok(articles.length >= 3, 'Should have at least 3 published educational articles');
+  for (const file of articles) {
+    const html = fs.readFileSync(path.join('pages/articles', file), 'utf8');
+    const url = `https://www.doorskill.com/pages/articles/${file}`;
+    assert.ok(html.includes(`rel="canonical" href="${url}"`), `${file} missing canonical`);
+    assert.ok(html.includes(`hreflang="en" href="${url}"`), `${file} missing hreflang`);
+    assert.match(html, /"@type":\s*"Article"/, `${file} missing Article schema`);
+    assert.equal((html.match(/<h1[\s>]/gi) || []).length, 1, `${file} should have exactly 1 <h1>`);
+  }
 });
 
 test('all public pages in pages/ have optimized title, description, canonical, hreflang, schema, and single h1', () => {

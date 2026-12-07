@@ -6,6 +6,9 @@ Allow: /pages/category.html
 Allow: /pages/competitions.html
 Allow: /pages/how-it-works.html
 Allow: /pages/compare.html
+Allow: /pages/articles/learn-python-for-beginners.html
+Allow: /pages/articles/web-development-roadmap.html
+Allow: /pages/articles/free-online-certificates-guide.html
 Allow: /pages/community.html
 Allow: /pages/leaderboard.html
 Allow: /pages/certificates.html
