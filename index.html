@@ -462,14 +462,18 @@ async function loadStats(){
 }
 loadStats();
 
-/* ── Categories Grid ── */
+/* ── Categories Grid (10 Core Skills) ── */
 const CATEGORIES = [
-  {id:'technology',   name:'Technology',       icon:'💻', color:'#EFF6FF', skills:['Programming','Web Development','AI','Cybersecurity','Data Science']},
-  {id:'design',       name:'Design & Creative', icon:'🎨', color:'#FDF4FF', skills:['Graphic Design','UI/UX Design','Video Editing','Animation','3D Modeling']},
-  {id:'business',     name:'Business',          icon:'💼', color:'#FFFBEB', skills:['Digital Marketing','Entrepreneurship','Freelancing','Accounting','Management']},
-  {id:'languages',    name:'Languages',         icon:'🗣️', color:'#F0FDF4', skills:['English','Arabic','Spanish','Public Speaking','Writing']},
-  {id:'practical',    name:'Practical Skills',  icon:'🛠️', color:'#FFF7ED', skills:['Cooking','Photography','Electrical Skills','Woodworking','Fashion Design']},
-  {id:'professional', name:'Professional Dev',  icon:'📈', color:'#FFF0F5', skills:['Project Management','Leadership','Critical Thinking','Productivity','Career Dev']},
+  {id:'ai-engineering', name:'AI & AI Engineering', icon:'🤖', color:'#EFF6FF', skills:['AI Fundamentals','Generative AI','Prompt Engineering','AI Agents']},
+  {id:'web-development', name:'Web Development', icon:'🌐', color:'#EEF2FF', skills:['HTML & CSS','JavaScript','React','Backend & APIs']},
+  {id:'python-programming', name:'Python Programming', icon:'🐍', color:'#F0FDF4', skills:['Python Fundamentals','Data Structures','OOP in Python','Automation']},
+  {id:'graphic-design', name:'Graphic Design', icon:'🎨', color:'#FDF4FF', skills:['Design Fundamentals','Typography & Color','Canva & GIMP','Branding & Logos']},
+  {id:'ui-ux-design', name:'UI/UX Design', icon:'📐', color:'#FFF0F5', skills:['UX Fundamentals','Wireframing','Figma','Design Systems']},
+  {id:'digital-marketing', name:'Digital Marketing', icon:'📣', color:'#FFFBEB', skills:['SEO & Keywords','Content Marketing','Google Ads','Analytics']},
+  {id:'freelancing', name:'Freelancing & Online Earning', icon:'💼', color:'#ECFEFF', skills:['Fiverr & Upwork','Proposals','Client Communication','Pricing Strategy']},
+  {id:'video-editing', name:'Video Editing', icon:'🎬', color:'#FFF7ED', skills:['Visual Storytelling','Cuts & Transitions','Audio & Subtitles','CapCut & OpenShot']},
+  {id:'business-entrepreneurship', name:'Business & Entrepreneurship', icon:'🚀', color:'#FEF2F2', skills:['Business Planning','Market Research','Sales & Branding','Budgeting']},
+  {id:'english-communication', name:'English & Communication', icon:'🗣️', color:'#F0FDFA', skills:['Grammar & Vocabulary','Speaking & Listening','Presentations','Interviews']},
 ];
 
 function renderCategories(){

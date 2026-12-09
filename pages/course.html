@@ -86,6 +86,11 @@
         <div class="card" style="overflow:hidden;" id="syllabusList">
           <div class="empty-state p-24"><div class="empty-icon">📖</div><h3>Loading Lessons...</h3></div>
         </div>
+
+        <div class="card p-24 mt-24" id="courseExtrasBox" style="display:none;margin-top:24px;">
+          <h2 style="font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--dark);margin-bottom:14px;">Exercises, Projects &amp; Resources</h2>
+          <div id="courseExtrasBody" style="display:grid;gap:14px;"></div>
+        </div>
       </div>
 
       <div>
@@ -186,19 +191,52 @@ async function loadCourse() {
     if (lessons.length === 0) {
       document.getElementById('syllabusList').innerHTML = '<div class="empty-state p-24"><div class="empty-icon">📖</div><h3>Lessons Coming Soon</h3><p>The teacher is finalizing lessons for this course.</p></div>';
     } else {
-      const icons = { video: '📹', pdf: '📄', text: '📝', quiz: '🎯' };
+      const icons = { video: '📹', pdf: '📄', text: '📝', article: '📖', quiz: '🎯', exercise: '🧪', project: '🏆' };
       document.getElementById('syllabusList').innerHTML = lessons.map((l, idx) => `
         <div class="syllabus-item">
           <div style="display:flex;align-items:center;gap:12px;">
             <span style="width:28px;height:28px;border-radius:50%;background:var(--pink-bg);color:var(--rose);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;">${idx + 1}</span>
             <div>
-              <div style="font-weight:600;font-size:14px;color:var(--dark);">${l.title}</div>
-              <div style="font-size:12px;color:var(--muted);">${icons[l.type] || '📖'} ${(l.type || 'lesson').toUpperCase()}</div>
+              <div style="font-weight:600;font-size:14px;color:var(--dark);">${escapeHTML(l.title)}</div>
+              <div style="font-size:12px;color:var(--muted);">${l.moduleTitle ? escapeHTML(l.moduleTitle) + ' · ' : ''}${icons[l.type] || '📖'} ${(l.type || 'lesson').toUpperCase()}</div>
             </div>
           </div>
           <span style="font-size:12px;color:var(--muted);font-weight:600;">${l.duration ? l.duration + ' min' : 'Free'}</span>
         </div>`).join('');
     }
+
+    // Load exercises, project, resources, and attribution
+    try {
+      const [exSnap, resSnap, projSnap] = await Promise.all([
+        getDocs(query(collection(db, 'exercises'), where('courseId', '==', courseId))),
+        getDocs(query(collection(db, 'resources'), where('courseId', '==', courseId))),
+        getDocs(query(collection(db, 'projects'), where('courseId', '==', courseId)))
+      ]);
+      const parts = [];
+      exSnap.forEach(d => {
+        const ex = d.data();
+        parts.push(`<div><strong>🧪 Exercise: ${escapeHTML(ex.title)}</strong><p style="font-size:13px;color:var(--mid);margin-top:4px;">${escapeHTML(ex.instructions || '')}</p></div>`);
+      });
+      projSnap.forEach(d => {
+        const pr = d.data();
+        parts.push(`<div><strong>🏆 Real-World Project: ${escapeHTML(pr.title)}</strong><p style="font-size:13px;color:var(--mid);margin-top:4px;">${escapeHTML(pr.description || '')}</p></div>`);
+      });
+      if (!resSnap.empty) {
+        const links = [];
+        resSnap.forEach(d => {
+          const r = d.data();
+          links.push(`<a href="${escapeHTML(r.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--rose-dk);font-weight:600;">${escapeHTML(r.title)} ↗</a>`);
+        });
+        parts.push(`<div><strong>🔗 Recommended Resources</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:13px;">${links.join('')}</div></div>`);
+      }
+      if (courseData.sourceAttribution) {
+        parts.push(`<div style="font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px;">Source Attribution: ${escapeHTML(courseData.sourceAttribution)} · License: ${escapeHTML(courseData.license || 'Open License')}</div>`);
+      }
+      if (parts.length > 0) {
+        document.getElementById('courseExtrasBox').style.display = 'block';
+        document.getElementById('courseExtrasBody').innerHTML = parts.join('');
+      }
+    } catch (e) {}
 
     // Check enrollment
     if (uid) {

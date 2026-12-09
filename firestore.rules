@@ -263,5 +263,48 @@ service cloud.firestore {
       allow read, update: if isOwner(uid) || isAdmin();
       allow create, delete: if isAdmin();
     }
+
+    // Structured 10-Skill Learning Content Library collections
+    match /modules/{moduleId} {
+      allow read: if resource.data.status == 'published' || isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.teacherId == request.auth.uid);
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+    }
+
+    match /resources/{resourceId} {
+      allow read: if resource.data.status == 'published' || isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.teacherId == request.auth.uid);
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+    }
+
+    match /exercises/{exerciseId} {
+      allow read: if resource.data.status == 'published' || isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.teacherId == request.auth.uid);
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+    }
+
+    match /quizzes/{quizId} {
+      allow read: if resource.data.status == 'published' || isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.teacherId == request.auth.uid);
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+    }
+
+    match /projects/{projectId} {
+      allow read: if resource.data.status == 'published' || isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+      allow create: if isAdmin() || (isApprovedTeacher() && request.resource.data.teacherId == request.auth.uid);
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.teacherId == request.auth.uid);
+    }
+
+    match /learningProgress/{progressId} {
+      allow read: if isSignedIn() && (resource.data.studentId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
+      allow update: if isSignedIn() && (resource.data.studentId == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    match /sourceAttribution/{attrId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
   }
 }

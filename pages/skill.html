@@ -62,7 +62,15 @@
   <div class="container">
     <div style="display:grid;grid-template-columns:2fr 1fr;gap:32px;align-items:start;" id="skillLayout">
       <div>
-        <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--dark);margin-bottom:18px;">Free Courses for This Skill</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--dark);margin:0;">Free Courses for This Skill</h2>
+          <div id="skillLevelFilters" style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-fill btn-sm" onclick="filterSkillLevel('all', this)">All Levels</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="filterSkillLevel('Beginner', this)">Beginner</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="filterSkillLevel('Intermediate', this)">Intermediate</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="filterSkillLevel('Advanced', this)">Advanced</button>
+          </div>
+        </div>
         <div class="grid-2" id="skillCourses">
           <div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">📚</div><h3>Loading Courses...</h3></div>
         </div>
@@ -167,34 +175,48 @@ async function initSkillPage() {
     } catch (e) {}
   }
 
-  // Load courses
+  // Load courses with Beginner / Intermediate / Advanced filter
   const cGrid = document.getElementById('skillCourses');
+  let skillCoursesList = [];
+  window.renderSkillCourses = function(level = 'all') {
+    const shown = level === 'all'
+      ? skillCoursesList
+      : skillCoursesList.filter(c => (c.difficulty || c.level || 'Beginner').toLowerCase() === level.toLowerCase());
+    if (shown.length === 0) {
+      cGrid.innerHTML = `<div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">${resolvedIcon}</div><h3>No ${level === 'all' ? '' : level + ' '}Courses Published Yet</h3><p>Courses for ${resolvedName} are currently in editorial review or another level.</p><a href="explore.html" class="btn btn-outline btn-sm">Explore Other Skills</a></div>`;
+      return;
+    }
+    cGrid.innerHTML = shown.map(c => `
+      <div class="card" style="overflow:hidden;">
+        <div style="height:100px;background:var(--pink-bg);display:flex;align-items:center;justify-content:center;font-size:40px;">${c.thumbnail || resolvedIcon}</div>
+        <div class="p-20">
+          <span class="badge mb-8">${c.difficulty || c.level || 'Beginner'}</span>
+          <h3 style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;">${escapeHTML(c.title)}</h3>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">By ${escapeHTML(c.teacherName || 'Instructor')} · ${c.lessonCount || 0} lessons</p>
+          <a href="course.html?id=${c.id}" class="btn btn-fill btn-sm btn-full">View Course →</a>
+        </div>
+      </div>`).join('');
+  };
+  window.filterSkillLevel = function(level, btn) {
+    document.querySelectorAll('#skillLevelFilters .btn').forEach(b => b.className = 'btn btn-ghost btn-sm');
+    if (btn) btn.className = 'btn btn-fill btn-sm';
+    window.renderSkillCourses(level);
+  };
+
   try {
     const cSnap = await getDocs(collection(db, 'courses'));
-    const courses = [];
     cSnap.forEach(d => {
       const cd = d.data();
       const ok = cd.status === 'published';
       const match = (cd.skillId && cd.skillId.toLowerCase() === skillId.toLowerCase()) ||
+                    (cd.categoryId && cd.categoryId.toLowerCase() === skillId.toLowerCase()) ||
                     (cd.skillName && cd.skillName.toLowerCase() === resolvedName.toLowerCase());
-      if (ok && match) courses.push({ id: d.id, ...cd });
+      if (ok && match) skillCoursesList.push({ id: d.id, ...cd });
     });
-    if (courses.length === 0) {
-      cGrid.innerHTML = `<div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">${resolvedIcon}</div><h3>No Courses Published Yet</h3><p>Courses for ${resolvedName} are currently under review or coming soon.</p><a href="explore.html" class="btn btn-outline btn-sm">Explore Other Skills</a></div>`;
-    } else {
-      cGrid.innerHTML = courses.map(c => `
-        <div class="card" style="overflow:hidden;">
-          <div style="height:100px;background:var(--pink-bg);display:flex;align-items:center;justify-content:center;font-size:40px;">${c.thumbnail || resolvedIcon}</div>
-          <div class="p-20">
-            <span class="badge mb-8">${c.difficulty || 'All Levels'}</span>
-            <h3 style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;">${c.title}</h3>
-            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">By ${c.teacherName || 'Instructor'} · ${c.lessonCount || 0} lessons</p>
-            <a href="course.html?id=${c.id}" class="btn btn-fill btn-sm btn-full">View Course →</a>
-          </div>
-        </div>`).join('');
-    }
+    skillCoursesList.sort((a, b) => (a.order || 99) - (b.order || 99));
+    window.renderSkillCourses('all');
   } catch (e) {
-    cGrid.innerHTML = `<div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">📚</div><h3>Courses Coming Soon</h3></div>`;
+    cGrid.innerHTML = `<div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">📚</div><h3>Explore Other Skills</h3></div>`;
   }
 
   // Load daily tests for this skill

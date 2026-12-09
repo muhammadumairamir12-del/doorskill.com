@@ -283,11 +283,11 @@ function getFooterHTML(basePath = '') {
       <ul>
         <li><a href="${basePath}pages/explore.html">All Skills</a></li>
         <li><a href="${basePath}pages/categories.html">Categories</a></li>
-        <li><a href="${basePath}pages/category.html?id=technology">Technology</a></li>
-        <li><a href="${basePath}pages/category.html?id=business">Business</a></li>
-        <li><a href="${basePath}pages/category.html?id=design">Design & Creative</a></li>
-        <li><a href="${basePath}pages/category.html?id=languages">Languages</a></li>
-        <li><a href="${basePath}pages/category.html?id=practical">Practical Skills</a></li>
+        <li><a href="${basePath}pages/category.html?id=ai-engineering">AI & AI Engineering</a></li>
+        <li><a href="${basePath}pages/category.html?id=web-development">Web Development</a></li>
+        <li><a href="${basePath}pages/category.html?id=python-programming">Python Programming</a></li>
+        <li><a href="${basePath}pages/category.html?id=ui-ux-design">UI/UX Design</a></li>
+        <li><a href="${basePath}pages/category.html?id=digital-marketing">Digital Marketing</a></li>
       </ul>
     </div>
     <div class="footer-col">
@@ -321,20 +321,28 @@ function getFooterHTML(basePath = '') {
 </footer>`;
 }
 
-/* ══ CATEGORY DATA ══ */
+/* ══ CATEGORY DATA (10 CORE SKILLS) ══ */
 const DS_CATEGORIES = [
-  { id: 'technology', name: 'Technology', icon: '💻', color: '#EFF6FF', iconColor: '#3B82F6',
-    skills: ['Programming','Python','Web Development','App Development','Artificial Intelligence','Machine Learning','Cybersecurity','Data Science','Software Engineering'] },
-  { id: 'design', name: 'Design & Creative', icon: '🎨', color: '#FDF4FF', iconColor: '#8B5CF6',
-    skills: ['Graphic Design','UI/UX Design','Video Editing','Photography','Animation','3D Modeling'] },
-  { id: 'business', name: 'Business', icon: '💼', color: '#FFFBEB', iconColor: '#F59E0B',
-    skills: ['Digital Marketing','Entrepreneurship','Freelancing','Sales','Accounting','Business Management'] },
-  { id: 'languages', name: 'Languages', icon: '🗣️', color: '#F0FDF4', iconColor: '#10B981',
-    skills: ['English','Arabic','Spanish','Communication','Public Speaking','Writing'] },
-  { id: 'practical', name: 'Practical Skills', icon: '🛠️', color: '#FFF7ED', iconColor: '#F97316',
-    skills: ['Cooking','Photography','Electrical Skills','Plumbing','Woodworking','Fashion Design'] },
-  { id: 'professional', name: 'Professional Dev', icon: '📈', color: '#FFF0F5', iconColor: '#F43F5E',
-    skills: ['Project Management','Leadership','Critical Thinking','Productivity','Career Development'] },
+  { id: 'ai-engineering', name: 'AI & AI Engineering', icon: '🤖', color: '#EFF6FF', iconColor: '#3B82F6',
+    skills: ['AI Fundamentals','Generative AI','ChatGPT & Gemini','Prompt Engineering','AI Automation','AI Agents','AI APIs & Tools','AI Business Applications'] },
+  { id: 'web-development', name: 'Web Development', icon: '🌐', color: '#EEF2FF', iconColor: '#6366F1',
+    skills: ['HTML & CSS','JavaScript','Responsive Design','Git & GitHub','React','Frontend Development','Backend & APIs','Databases & Deployment'] },
+  { id: 'python-programming', name: 'Python Programming', icon: '🐍', color: '#F0FDF4', iconColor: '#10B981',
+    skills: ['Python Fundamentals','Variables & Conditions','Loops & Functions','Data Structures','OOP in Python','Python Automation','APIs & File Handling','Practical Python Projects'] },
+  { id: 'graphic-design', name: 'Graphic Design', icon: '🎨', color: '#FDF4FF', iconColor: '#8B5CF6',
+    skills: ['Design Fundamentals','Typography & Color','Layouts & Grids','Canva','Photoshop & GIMP','Illustrator & Inkscape','Branding & Logos','Social Media Graphics'] },
+  { id: 'ui-ux-design', name: 'UI/UX Design', icon: '📐', color: '#FFF0F5', iconColor: '#F43F5E',
+    skills: ['UX Fundamentals','User Research','Wireframing','Figma','Interactive Prototypes','Design Systems','Usability Testing','UI/UX Portfolio Projects'] },
+  { id: 'digital-marketing', name: 'Digital Marketing', icon: '📣', color: '#FFFBEB', iconColor: '#F59E0B',
+    skills: ['Marketing Fundamentals','SEO & Keyword Research','Content Marketing','Social Media Marketing','Google Ads','Web Analytics','Email Marketing','Campaign Planning'] },
+  { id: 'freelancing', name: 'Freelancing & Online Earning', icon: '💼', color: '#ECFEFF', iconColor: '#06B6D4',
+    skills: ['Freelancing Fundamentals','Fiverr & Upwork','Profile & Portfolio','Winning Proposals','Client Communication','Pricing Strategy','Project Management','Remote Work'] },
+  { id: 'video-editing', name: 'Video Editing', icon: '🎬', color: '#FFF7ED', iconColor: '#F97316',
+    skills: ['Video Editing Fundamentals','Visual Storytelling','Cuts & Transitions','Audio & Subtitles','CapCut','Premiere Pro & OpenShot','Color Correction','Short-Form Content'] },
+  { id: 'business-entrepreneurship', name: 'Business & Entrepreneurship', icon: '🚀', color: '#FEF2F2', iconColor: '#EF4444',
+    skills: ['Business Fundamentals','Business Planning','Market Research','Customer Acquisition','Sales & Branding','Budgeting & Finance','Customer Management','Business Growth'] },
+  { id: 'english-communication', name: 'English & Communication', icon: '🗣️', color: '#F0FDFA', iconColor: '#14B8A6',
+    skills: ['English Grammar','Vocabulary Building','Speaking & Listening','Pronunciation','Professional Writing','Presentations','Job Interviews','Client Communication'] },
 ];
 
 /* ══ PASSWORD VISIBILITY TOGGLE ══ */

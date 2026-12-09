@@ -80,12 +80,16 @@ const app = initializeApp(DS_FIREBASE_CONFIG);
 const db  = getFirestore(app);
 
 const catDescriptions = {
-  technology: 'Build software, explore artificial intelligence, secure systems, and master modern development tools.',
-  design: 'Create visual identities, digital interfaces, animations, photography, and 3D experiences.',
-  business: 'Grow startups, master digital marketing, close sales, freelance globally, and manage finances.',
-  languages: 'Speak new languages fluently, write persuasively, and present with confidence.',
-  practical: 'Hands-on everyday and trade skills including cooking, electrical work, plumbing, and fashion.',
-  professional: 'Lead teams, manage projects, boost productivity, and accelerate your career path.'
+  'ai-engineering': 'Learn AI fundamentals, generative AI, ChatGPT & Gemini, prompt engineering, AI automation, and AI agents.',
+  'web-development': 'Build responsive websites and full-stack apps with HTML, CSS, JavaScript, Git, React, APIs, and databases.',
+  'python-programming': 'Master Python fundamentals, data structures, OOP, automation, APIs, file handling, and real-world projects.',
+  'graphic-design': 'Learn typography, color theory, layouts, Canva, GIMP/Photoshop, Inkscape/Illustrator, and brand identity.',
+  'ui-ux-design': 'Design intuitive products with UX research, wireframes, Figma, prototypes, design systems, and usability testing.',
+  'digital-marketing': 'Grow audiences with SEO, keyword research, content marketing, social media, Google Ads, analytics, and email.',
+  'freelancing': 'Launch a remote career on Fiverr & Upwork with strong portfolios, winning proposals, pricing, and client skills.',
+  'video-editing': 'Edit compelling stories with cuts, transitions, audio, subtitles, CapCut, OpenShot/Premiere, and color grading.',
+  'business-entrepreneurship': 'Plan, launch, and scale businesses with market research, customer acquisition, sales, and budgeting.',
+  'english-communication': 'Improve English grammar, vocabulary, pronunciation, writing, presentations, and job/client interviews.'
 };
 
 async function loadCategories() {
