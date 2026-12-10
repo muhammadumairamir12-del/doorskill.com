@@ -22,29 +22,47 @@ export const LIBRARY_COURSES = [
 ];
 
 export const LIBRARY_SOURCES = [
-  { repo: 'ashleymcnamara/learn_to_code', url: 'https://github.com/ashleymcnamara/learn_to_code', accessible: true, license: 'No root LICENSE (Curated links only)', skills: ['ai-engineering', 'freelancing'], importMode: 'links_only' },
-  { repo: 'microsoft/ai-agents-for-beginners', url: 'https://github.com/microsoft/ai-agents-for-beginners', accessible: true, license: 'MIT', skills: ['ai-engineering'], importMode: 'adapted_curriculum' },
+  // 1. AI & AI Engineering
+  { repo: 'microsoft/AI-For-Beginners', url: 'https://github.com/microsoft/AI-For-Beginners', accessible: true, license: 'MIT', skills: ['ai-engineering'], importMode: 'adapted_curriculum' },
+  { repo: 'microsoft/generative-ai-for-beginners', url: 'https://github.com/microsoft/generative-ai-for-beginners', accessible: true, license: 'MIT', skills: ['ai-engineering'], importMode: 'adapted_curriculum' },
   { repo: 'dair-ai/Prompt-Engineering-Guide', url: 'https://github.com/dair-ai/Prompt-Engineering-Guide', accessible: true, license: 'MIT', skills: ['ai-engineering'], importMode: 'adapted_curriculum' },
-  { repo: 'freeCodeCamp/freeCodeCamp', url: 'https://github.com/freeCodeCamp/freeCodeCamp', accessible: true, license: 'BSD-3-Clause', skills: ['web-development'], importMode: 'adapted_curriculum' },
-  { repo: 'mdn/learning-area', url: 'https://github.com/mdn/learning-area', accessible: true, license: 'CC0-1.0', skills: ['web-development'], importMode: 'adapted_curriculum' },
+  { repo: 'AMAI-GmbH/AI-Expert-Roadmap', url: 'https://github.com/AMAI-GmbH/AI-Expert-Roadmap', accessible: true, license: 'MIT', skills: ['ai-engineering'], importMode: 'links_only' },
+  // 2. Web Development
+  { repo: 'microsoft/Web-Dev-For-Beginners', url: 'https://github.com/microsoft/Web-Dev-For-Beginners', accessible: true, license: 'MIT', skills: ['web-development'], importMode: 'adapted_curriculum' },
   { repo: 'TheOdinProject/curriculum', url: 'https://github.com/TheOdinProject/curriculum', accessible: true, license: 'No root LICENSE (Curated links only)', skills: ['web-development'], importMode: 'links_only' },
-  { repo: 'UniversityOfHelsinkiTKK/Python-MOOC', url: 'https://github.com/UniversityOfHelsinkiTKK/Python-MOOC', accessible: false, license: 'Unreachable (404)', skills: ['python-programming'], importMode: 'unavailable' },
-  { repo: 'atbswp/atbswp', url: 'https://github.com/atbswp/atbswp', accessible: false, license: 'Unreachable (404)', skills: ['python-programming'], importMode: 'unavailable' },
-  { repo: 'Asabeneh/30-Days-Of-Python', url: 'https://github.com/Asabeneh/30-Days-Of-Python', accessible: true, license: 'Check README / Educational attribution', skills: ['python-programming'], importMode: 'adapted_curriculum' },
-  { repo: 'bradtraversy/design-resources-for-developers', url: 'https://github.com/bradtraversy/design-resources-for-developers', accessible: true, license: 'MIT', skills: ['graphic-design', 'ui-ux-design'], importMode: 'adapted_curriculum' },
-  { repo: 'inkscape/inkscape', url: 'https://github.com/inkscape/inkscape', accessible: true, license: 'CC-BY-SA / GPL (External tool link)', skills: ['graphic-design'], importMode: 'links_only' },
-  { repo: 'GNOME/gimp', url: 'https://github.com/GNOME/gimp', accessible: true, license: 'GPL (External tool link)', skills: ['graphic-design'], importMode: 'links_only' },
-  { repo: 'sindresorhus/awesome', url: 'https://github.com/sindresorhus/awesome', accessible: true, license: 'No root LICENSE (CC0/curated links)', skills: ['ui-ux-design'], importMode: 'links_only' },
-  { repo: 'uxdesigncc/laws-of-ux', url: 'https://github.com/uxdesigncc/laws-of-ux', accessible: false, license: 'Unreachable (404)', skills: ['ui-ux-design'], importMode: 'unavailable' },
+  { repo: 'freeCodeCamp/freeCodeCamp', url: 'https://github.com/freeCodeCamp/freeCodeCamp', accessible: true, license: 'BSD-3-Clause', skills: ['web-development'], importMode: 'adapted_curriculum' },
+  { repo: 'kamranahmedse/developer-roadmap', url: 'https://github.com/kamranahmedse/developer-roadmap', accessible: true, license: 'No root LICENSE (Curated links only)', skills: ['web-development'], importMode: 'links_only' },
+  // 3. Python Programming
+  { repo: 'Asabeneh/30-Days-Of-Python', url: 'https://github.com/Asabeneh/30-Days-Of-Python', accessible: true, license: 'No root LICENSE (Educational attribution)', skills: ['python-programming'], importMode: 'adapted_curriculum' },
+  { repo: 'trekhleb/learn-python', url: 'https://github.com/trekhleb/learn-python', accessible: true, license: 'MIT', skills: ['python-programming'], importMode: 'adapted_curriculum' },
+  { repo: 'zhiwehu/Python-programming-exercises', url: 'https://github.com/zhiwehu/Python-programming-exercises', accessible: true, license: 'No root LICENSE (Curated links only)', skills: ['python-programming'], importMode: 'links_only' },
+  // 4. Graphic Design
+  { repo: 'GiveBack2People/designresources', url: 'https://github.com/GiveBack2People/designresources', accessible: true, license: 'MIT', skills: ['graphic-design'], importMode: 'adapted_curriculum' },
+  { repo: 'gztchan/awesome-design', url: 'https://github.com/gztchan/awesome-design', accessible: true, license: 'No root LICENSE (Curated links only)', skills: ['graphic-design'], importMode: 'links_only' },
+  { repo: 'sdogruyol/awesome-graphic-design', url: 'https://github.com/sdogruyol/awesome-graphic-design', accessible: false, license: 'Repository not found (404)', skills: ['graphic-design'], importMode: 'unavailable' },
+  // 5. UI/UX Design
+  { repo: 'togiberlin/ui-ux-designer-roadmap', url: 'https://github.com/togiberlin/ui-ux-designer-roadmap', accessible: true, license: 'MIT', skills: ['ui-ux-design'], importMode: 'adapted_curriculum' },
+  { repo: 'emmabostian/design-systems-for-developers', url: 'https://github.com/emmabostian/design-systems-for-developers', accessible: false, license: 'Repository not found (404)', skills: ['ui-ux-design'], importMode: 'unavailable' },
+  { repo: 'coodict/awesome-design', url: 'https://github.com/coodict/awesome-design', accessible: false, license: 'Repository not found (404)', skills: ['ui-ux-design'], importMode: 'unavailable' },
+  // 6. Digital Marketing
+  { repo: 'marketingtoolslist/marketing-roadmap', url: 'https://github.com/marketingtoolslist/marketing-roadmap', accessible: true, license: 'No root LICENSE (Curated links only)', skills: ['digital-marketing'], importMode: 'links_only' },
   { repo: 'coreyhaines31/marketingskills', url: 'https://github.com/coreyhaines31/marketingskills', accessible: true, license: 'MIT', skills: ['digital-marketing'], importMode: 'adapted_curriculum' },
-  { repo: 'marketingtoolslist/awesome-marketing', url: 'https://github.com/marketingtoolslist/awesome-marketing', accessible: true, license: 'MIT', skills: ['digital-marketing'], importMode: 'adapted_curriculum' },
+  { repo: 'drafter-dev/startup-marketing-checklist', url: 'https://github.com/drafter-dev/startup-marketing-checklist', accessible: false, license: 'Repository not found (404)', skills: ['digital-marketing'], importMode: 'unavailable' },
+  // 7. Freelancing & Online Earning
+  { repo: 'gauravmak/awesome-freelancing', url: 'https://github.com/gauravmak/awesome-freelancing', accessible: true, license: 'CC0-1.0', skills: ['freelancing'], importMode: 'adapted_curriculum' },
+  { repo: 'digital-marketing-engineer/awesome-freelance-developer-resources', url: 'https://github.com/digital-marketing-engineer/awesome-freelance-developer-resources', accessible: true, license: 'CC0-1.0', skills: ['freelancing'], importMode: 'adapted_curriculum' },
   { repo: 'lukasz-madon/awesome-remote-job', url: 'https://github.com/lukasz-madon/awesome-remote-job', accessible: true, license: 'No root LICENSE (Curated links only)', skills: ['freelancing'], importMode: 'links_only' },
-  { repo: 'krzemienski/awesome-video', url: 'https://github.com/krzemienski/awesome-video', accessible: true, license: 'CC0-1.0', skills: ['video-editing'], importMode: 'adapted_curriculum' },
-  { repo: 'OpenShot/openshot-qt', url: 'https://github.com/OpenShot/openshot-qt', accessible: true, license: 'GPL (External tool link)', skills: ['video-editing'], importMode: 'links_only' },
-  { repo: 'FFmpeg/FFmpeg', url: 'https://github.com/FFmpeg/FFmpeg', accessible: true, license: 'GPL/LGPL (External tool link)', skills: ['video-editing'], importMode: 'links_only' },
+  // 8. Video Editing
+  { repo: 'krishnadey30/Awesome-Video-Editing', url: 'https://github.com/krishnadey30/Awesome-Video-Editing', accessible: false, license: 'Repository not found (404)', skills: ['video-editing'], importMode: 'unavailable' },
+  { repo: 'Anil-matcha/ai-creator-academy', url: 'https://github.com/Anil-matcha/ai-creator-academy', accessible: true, license: 'MIT', skills: ['video-editing'], importMode: 'adapted_curriculum' },
+  { repo: 'leandromoreira/digital_video_introduction', url: 'https://github.com/leandromoreira/digital_video_introduction', accessible: true, license: 'BSD-3-Clause', skills: ['video-editing'], importMode: 'adapted_curriculum' },
+  // 9. Business & Entrepreneurship
+  { repo: 'SunitRoy2703/awesome-entrepreneur', url: 'https://github.com/SunitRoy2703/awesome-entrepreneur', accessible: true, license: 'Custom / See LICENSE', skills: ['business-entrepreneurship'], importMode: 'links_only' },
   { repo: 'KrishMunot/awesome-startup', url: 'https://github.com/KrishMunot/awesome-startup', accessible: true, license: 'MIT', skills: ['business-entrepreneurship'], importMode: 'adapted_curriculum' },
-  { repo: 'practical-tutorials/project-based-learning', url: 'https://github.com/practical-tutorials/project-based-learning', accessible: true, license: 'MIT', skills: ['business-entrepreneurship', 'python-programming'], importMode: 'adapted_curriculum' },
-  { repo: 'first20hours/google-10000-english', url: 'https://github.com/first20hours/google-10000-english', accessible: true, license: 'MIT', skills: ['english-communication'], importMode: 'adapted_curriculum' },
+  { repo: 'kuchin/awesome-ceo', url: 'https://github.com/kuchin/awesome-ceo', accessible: true, license: 'CC0-1.0', skills: ['business-entrepreneurship'], importMode: 'adapted_curriculum' },
+  // 10. English & Communication
+  { repo: 'EbookFoundation/free-programming-books', url: 'https://github.com/EbookFoundation/free-programming-books', accessible: true, license: 'Custom / CC-BY-SA', skills: ['english-communication'], importMode: 'links_only' },
+  { repo: 'yangshun/tech-interview-handbook', url: 'https://github.com/yangshun/tech-interview-handbook', accessible: true, license: 'MIT', skills: ['english-communication'], importMode: 'adapted_curriculum' },
   { repo: 'matteofigus/awesome-speaking', url: 'https://github.com/matteofigus/awesome-speaking', accessible: true, license: 'MIT', skills: ['english-communication'], importMode: 'adapted_curriculum' }
 ];
 

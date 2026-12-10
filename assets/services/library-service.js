@@ -42,12 +42,27 @@ export async function importLibraryToFirestore(onProgress) {
     }, { merge: true });
   }
 
-  // 2. Source attributions
+  // 2. Source attributions & per-repository import reports
   for (const src of LIBRARY_SOURCES) {
     const attrId = src.repo.replace(/[^a-zA-Z0-9_-]+/g, '_');
     await setDoc(doc(db, 'sourceAttribution', attrId), {
       ...src,
       updatedAt: createdAt
+    }, { merge: true });
+
+    const relatedCourses = LIBRARY_COURSES.filter(c => (c.sourceAttribution || '').includes(src.repo));
+    const lessonsImported = relatedCourses.reduce((acc, c) => acc + (c.lessons?.length || 0), 0);
+    await setDoc(doc(db, 'importReports', attrId), {
+      repositoryName: src.repo,
+      url: src.url,
+      downloadStatus: src.accessible ? 'downloaded' : 'failed',
+      licenseStatus: src.license,
+      importMode: src.importMode,
+      coursesCreated: relatedCourses.length,
+      lessonsImported,
+      skippedReason: src.accessible ? (src.importMode === 'links_only' ? 'Links-only / license restriction' : '') : 'Repository unreachable (404)',
+      importErrors: src.accessible ? '' : 'HTTP 404 / Repository not found',
+      importedAt: createdAt
     }, { merge: true });
   }
 

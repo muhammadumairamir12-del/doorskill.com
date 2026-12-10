@@ -306,5 +306,9 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+
+    match /importReports/{reportId} {
+      allow read, write: if isAdmin();
+    }
   }
 }

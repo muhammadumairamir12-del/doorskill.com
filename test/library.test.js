@@ -43,8 +43,8 @@ test('every course has meaningful lessons, objectives, exercises, quizzes, proje
   }
 });
 
-test('source attributions cover all 24 inspected repositories and shared.js lists all 10 skills', () => {
-  assert.equal(LIBRARY_SOURCES.length, 24);
+test('source attributions cover all 32 inspected repositories and shared.js lists all 10 skills', () => {
+  assert.equal(LIBRARY_SOURCES.length, 32);
   const stats = getLibraryStats();
   assert.equal(stats.skills, 10);
   assert.equal(stats.courses, 60);
