@@ -25,8 +25,7 @@ function pemToArrayBuffer(pem) {
   return bytes.buffer;
 }
 
-async function getServiceAccountAccessToken(env) {
-  const now = Math.floor(Date.now() / 1000);
+export async function getServiceAccountAccessToken(env) {  const now = Math.floor(Date.now() / 1000);
   if (cachedAccessToken && now < accessTokenExpiresAt - 60) {
     return cachedAccessToken;
   }
@@ -39,7 +38,7 @@ async function getServiceAccountAccessToken(env) {
   const header = toBase64Url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const claim = toBase64Url(JSON.stringify({
     iss: clientEmail,
-    scope: 'https://www.googleapis.com/auth/datastore',
+    scope: 'https://www.googleapis.com/auth/cloud-platform',
     aud: 'https://oauth2.googleapis.com/token',
     iat: now,
     exp: now + 3600
@@ -77,6 +76,7 @@ export class ArrayUnionSentinel { constructor(elements) { this.elements = elemen
 export const serverTimestamp = () => new ServerTimestampSentinel();
 export const increment = (n) => new IncrementSentinel(n);
 export const arrayUnion = (...els) => new ArrayUnionSentinel(els);
+export { getServiceAccountAccessToken };
 
 export function toFirestoreValue(val) {
   if (val === null || val === undefined) return { nullValue: null };

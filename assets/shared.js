@@ -416,4 +416,12 @@ document.addEventListener('DOMContentLoaded', () => {
   initPasswordToggles();
   initCookieConsent();
   initFormAntiSpam();
+
+  /* ══ SERVICE WORKER REGISTRATION (FCM push) ══ */
+  if ('serviceWorker' in navigator) {
+    const swPath = location.pathname.match(/(^|\/)(pages|dashboard|auth)\//) ? '../sw.js' : 'sw.js';
+    navigator.serviceWorker.register(swPath)
+      .then(reg => console.log('[DoorSkill SW] Registered:', reg.scope))
+      .catch(err => console.warn('[DoorSkill SW] Registration failed:', err));
+  }
 });

@@ -297,7 +297,14 @@ body{background:var(--cream);}
     <!-- PAGE: Notifications -->
     <div class="ds-page" id="page-notifications">
       <div class="ds-page-header"><h1>🔔 Notifications</h1><p>Your latest updates and alerts.</p></div>
-      <div style="text-align:right;margin-bottom:16px;"><button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark All Read ✓</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+        <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark All Read ✓</button>
+        <div class="card p-16" style="border:none;box-shadow:none;background:transparent;">
+          <button id="fcmEnableBtn" class="btn btn-outline btn-sm" onclick="enablePushNotifications()" style="display:flex;align-items:center;gap:8px;">
+            🔔 Enable Push
+          </button>
+        </div>
+      </div>
       <div class="card" style="overflow:hidden;" id="notifList">
         <div class="empty-state p-24"><div class="empty-icon">🔔</div><h3>No Notifications</h3><p>You're all caught up!</p></div>
       </div>
@@ -354,6 +361,7 @@ body{background:var(--cream);}
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { doc, getDoc, getDocs, setDoc, collection, query, where, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { auth, db } from "../assets/services/firebase-client.js";
+import { DS_FCM } from "../assets/services/fcm-service.js";
 import { BADGE_CATALOG, getLevelFromXP } from "../assets/services/scoring-service.js";
 import { listCompetitions, fetchRankings, startTimedAttempt, submitTimedAttempt, listTestsByAudience } from "../assets/services/competition-service.js";
 import { buildStudentDailyPlan } from "../assets/services/training-service.js";
@@ -376,6 +384,7 @@ onAuthStateChanged(auth, async user => {
   const role = localStorage.getItem('ds_role');
   if(role === 'admin'){ redirectByRole(role); return; }
   await loadStudent();
+  await initFcm();
 });
 
 async function loadStudent(){
@@ -443,6 +452,70 @@ async function loadStudent(){
     if(h && document.getElementById('page-'+h)) navTo('page-'+h);
   } catch(e){ console.error(e); }
 }
+
+/* ══ FCM INIT ══ */
+async function initFcm(){
+  try {
+    await DS_FCM.init();
+    if (!DS_FCM.supported) return;
+    const token = await DS_FCM.ensureRegistered();
+    if (token) {
+      try {
+        const { saveFcmToken } = await import("../assets/services/notification-service.js");
+        await saveFcmToken(currentUID, token);
+      } catch {}
+      document.getElementById('notifBadge')?.setAttribute('data-fcm-registered', '1');
+    }
+    // Foreground push handler
+    DS_FCM.onForegroundMessage((payload) => {
+      showToast(`${payload.title}: ${payload.body}`, 'info', 6000);
+      try { document.getElementById('notifCount')?.classList.remove('hidden'); } catch {}
+      try { loadNotifications(); } catch {}
+    });
+  } catch (e) {
+    console.warn('[DoorSkill] FCM init error:', e);
+  }
+}
+
+window.enablePushNotifications = async function(){
+  const btn = document.getElementById('fcmEnableBtn');
+  if (!DS_FCM.supported) {
+    btn.textContent = 'Push not supported';
+    btn.disabled = true;
+    showToast('Push notifications are not supported in this browser.', 'warning');
+    return;
+  }
+  btn.textContent = 'Enabling...';
+  btn.disabled = true;
+  try {
+    const permission = await DS_FCM.requestPermission();
+    if (!permission.granted) {
+      btn.textContent = 'Enable Push';
+      btn.disabled = false;
+      showToast(`Push notifications ${permission.status === 'denied' ? 'blocked' : 'not enabled'}.`, 'warning');
+      return;
+    }
+    const token = await DS_FCM.getRegistrationToken();
+    if (token) {
+      await DS_FCM.saveToken(currentUID, token);
+      try {
+        const { saveFcmToken } = await import("../assets/services/notification-service.js");
+        await saveFcmToken(currentUID, token);
+      } catch {}
+      btn.textContent = 'Push Enabled ✓';
+      btn.className = 'btn btn-green btn-sm';
+      showToast('Push notifications enabled!', 'success');
+    } else {
+      btn.textContent = 'Enable Push';
+      btn.disabled = false;
+      showToast('Could not obtain push token.', 'error');
+    }
+  } catch (e) {
+    btn.textContent = 'Enable Push';
+    btn.disabled = false;
+    showToast('Failed to enable push: ' + (e.message || 'unknown error'), 'error');
+  }
+};
 
 async function loadCompetitionsAndPlan() {
   const comps = await listCompetitions({ audience: 'student' });

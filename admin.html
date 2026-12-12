@@ -74,6 +74,7 @@ body{background:#F9F0F3;color:var(--dark);display:flex;min-height:100vh;}
     <button class="sb-item" onclick="openPage('adm-students', this)"><span>👥</span> Students & Performance</button>
 
     <div class="sb-section">Curriculum & Review</div>
+    <button class="sb-item" onclick="openPage('adm-library', this)"><span>📦</span> 10-Skill Library</button>
     <button class="sb-item" onclick="openPage('adm-courses', this)"><span>📚</span> Course Review <span class="sb-badge" id="sbPendingCourses" style="display:none;">0</span></button>
     <button class="sb-item" onclick="openPage('adm-lessons', this)"><span>🎥</span> Lessons & Live Classes</button>
     <button class="sb-item" onclick="openPage('adm-categories', this)"><span>🗂️</span> Categories & Skills</button>
@@ -182,6 +183,34 @@ body{background:#F9F0F3;color:var(--dark);display:flex;min-height:100vh;}
         <button class="btn btn-ghost btn-sm" onclick="filterCourses('all', this)">All Courses</button>
       </div>
       <div class="card" style="overflow-x:auto;" id="coursesTableWrap"></div>
+    </div>
+
+    <!-- 4B. 10-SKILL CONTENT LIBRARY -->
+    <div class="adm-page" id="adm-library">
+      <div class="adm-head">
+        <h2 class="adm-title">📦 Content Library &amp; Skills CMS</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="openCmsCourseModal()">+ Create Course</button>
+          <button class="btn btn-fill btn-sm" id="importLibBtn" onclick="runLibraryImport()">⬇️ Import 60 Courses (Legacy)</button>
+          <button class="btn btn-fill btn-sm" id="import80Btn" onclick="runSkills80Import()">⬇️ Import 80 Skills &amp; 240 Courses</button>
+        </div>
+      </div>
+      <div class="card p-20 mb-20" id="libSummaryCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div style="font-size:13px;color:var(--mid);" id="libSummaryTxt">Loading library metadata...</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="libSkillFilter" class="form-select" style="max-width:240px;" onchange="renderLibraryManager()"></select>
+            <select id="libLevelFilter" class="form-select" style="max-width:160px;" onchange="renderLibraryManager()">
+              <option value="all">All Levels</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="openSourceReportModal()">📄 Sources &amp; Import Report</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="overflow-x:auto;" id="libTableWrap"></div>
     </div>
 
     <!-- 5. LESSONS & LIVE CLASSES -->
@@ -398,6 +427,14 @@ body{background:#F9F0F3;color:var(--dark);display:flex;min-height:100vh;}
   </div>
 </div>
 
+<!-- Generic CMS Modal (Course / Lesson / Quiz / Source Report) -->
+<div class="modal-bg" id="cmsModal">
+  <div class="modal-box" style="max-width:720px;">
+    <div class="modal-head"><h3 id="cmsModalTitle" style="font-size:17px;font-weight:800;">CMS Editor</h3><button onclick="document.getElementById('cmsModal').classList.remove('open')" style="background:none;border:none;font-size:20px;cursor:pointer;">✕</button></div>
+    <div class="modal-body" id="cmsModalBody"></div>
+  </div>
+</div>
+
 <!-- Live Class Modal -->
 <div class="modal-bg" id="liveModal">
   <div class="modal-box">
@@ -443,6 +480,10 @@ import { doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection,
 import { auth, db, callFn } from "./assets/services/firebase-client.js";
 import { DEFAULT_TEACHER_ACADEMY } from "./assets/services/training-service.js";
 import { DEFAULT_RULES as DEFAULT_SCORING_RULES } from "./assets/services/scoring-service.js";
+import { LIBRARY_SKILLS, LIBRARY_COURSES, LIBRARY_SOURCES, getLibraryStats } from "./assets/data/doorskill-library.js";
+import { importLibraryToFirestore, setCourseLibraryStatus, importSkills80ToFirestore } from "./assets/services/library-service.js";
+import { getSkills80Stats } from "./assets/data/skills-80.js";
+import { sendBroadcastNotification } from "./assets/services/notification-service.js";
 
 let state = {
   students: [], teachers: [], courses: [], lessons: [], liveClasses: [],
@@ -544,6 +585,7 @@ window.refreshAllData = async function() {
   renderSecurityAndAudits();
   loadScoringRules();
   loadPlatformSettings();
+  renderLibraryManager();
 };
 
 function setBadge(id, n) {
@@ -926,16 +968,37 @@ window.sendBroadcastNotif = async function() {
   if (!title || !body) return showMsg('admNotifMsg', 'error', 'Enter title and message.');
   const btn = document.getElementById('sendNotifBtn');
   btn.disabled = true; btn.textContent = 'Sending...';
+
+  // Build recipient list
   const uids = [];
   if (target === 'students' || target === 'all') state.students.forEach(s => uids.push(s.id));
   if (target === 'teachers' || target === 'all') state.teachers.forEach(t => uids.push(t.id));
-  await Promise.all(uids.map(uid => addDoc(collection(db, 'notifications', uid, 'items'), {
-    type: 'announcement', title, message: body, read: false, createdAt: serverTimestamp()
-  }).catch(() => {})));
-  btn.disabled = false; btn.textContent = 'Send Notification →';
-  document.getElementById('notifTitle').value = '';
-  document.getElementById('notifBody').value = '';
-  showMsg('admNotifMsg', 'success', `Sent notification to ${uids.length} user(s)!`);
+
+  // Deduplicate
+  const uniqueUids = [...new Set(uids)];
+
+  try {
+    const results = await sendBroadcastNotification(uniqueUids, {
+      type: 'announcement',
+      title,
+      body,
+      data: { url: '/', type: 'announcement' },
+      sendPush: true
+    });
+
+    const sentInApp = results.filter(r => r.inAppSaved).length;
+    const sentFcm = results.filter(r => r.fcmSent).length;
+    const noToken = results.filter(r => !r.fcmToken).length;
+
+    btn.disabled = false; btn.textContent = 'Send Notification →';
+    document.getElementById('notifTitle').value = '';
+    document.getElementById('notifBody').value = '';
+    showMsg('admNotifMsg', 'success',
+      `Sent to ${uniqueUids.length} user(s): ${sentInApp} in-app, ${sentFcm} push${noToken ? ` (${noToken} without device token)` : ''}.`);
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Send Notification →';
+    showMsg('admNotifMsg', 'error', 'Broadcast failed: ' + (e.message || 'unknown error'));
+  }
 };
 
 async function loadPlatformSettings() {
@@ -1142,6 +1205,262 @@ window.deleteItem = async function(col, id) {
   await window.refreshAllData();
 };
 
+/* ══ 10-SKILL CONTENT LIBRARY MANAGER ══ */
+window.renderLibraryManager = function() {
+  const skillSel = document.getElementById('libSkillFilter');
+  const levelSel = document.getElementById('libLevelFilter');
+  const wrap = document.getElementById('libTableWrap');
+  const summary = document.getElementById('libSummaryTxt');
+  if (!skillSel || !wrap) return;
+
+  if (!skillSel.options.length) {
+    skillSel.innerHTML = `<option value="all">All 10 Categories</option>` +
+      SKILL_CATEGORIES.map(s => `<option value="${s.id}">${s.icon} ${escapeHTML(s.name)}</option>`).join('');
+  }
+
+  const stats80 = getSkills80Stats();
+  const fsMap = new Map(state.courses.map(c => [c.id, c]));
+  const published80 = SKILL_COURSES.filter(c => fsMap.get(c.id)?.status === 'published').length;
+  summary.innerHTML = `<strong>${stats80.categories} Categories</strong> · <strong>${stats80.skills} Individual Skills</strong> · <strong>${stats80.courses} Courses</strong> (${stats80.modules} modules, ${stats80.lessons} lessons, ${stats80.exercises} exercises, ${stats80.quizzes} quiz questions, ${stats80.projects} projects) · <strong>${published80}</strong> published in Firestore`;
+
+  const sf = skillSel.value || 'all';
+  const lf = levelSel?.value || 'all';
+  const rows = SKILL_COURSES.filter(c =>
+    (sf === 'all' || c.categoryId === sf) &&
+    (lf === 'all' || c.level === lf)
+  );
+
+  wrap.innerHTML = `<table class="ds-table"><thead><tr>
+    <th>Course &amp; Skill</th><th>Category</th><th>Level</th><th>Content</th><th>Source &amp; License</th><th>Status</th><th>Actions</th>
+  </tr></thead><tbody>
+    ${rows.map(c => {
+      const live = fsMap.get(c.id);
+      const status = live?.status || c.status || 'draft';
+      const isPub = status === 'published';
+      return `<tr>
+        <td><strong>${c.thumbnail || '📚'} ${escapeHTML(c.title)}</strong><div style="font-size:12px;color:var(--muted);">${escapeHTML(c.skillName)}</div></td>
+        <td style="font-size:12px;"><span class="badge" style="background:var(--blue-lt);color:var(--blue-dk);">${escapeHTML(c.categoryId)}</span></td>
+        <td><span class="badge">${escapeHTML(c.level)}</span></td>
+        <td style="font-size:12px;">${(c.modules || []).length} mod · ${(c.lessons || []).length} lessons · ${(c.exercises || []).length} ex · ${(c.quizzes || []).length} quiz</td>
+        <td style="font-size:12px;"><div>${escapeHTML(c.sourceAttribution)}</div><div>${escapeHTML(c.license)}</div></td>
+        <td><span class="status-pill ${isPub ? 'pill-published' : 'pill-pending'}">${escapeHTML(status)}</span></td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${live ? `<button class="btn ${isPub ? 'btn-ghost' : 'btn-fill'} btn-sm" onclick="toggleLibPublish('${c.id}','${isPub ? 'draft' : 'published'}')">${isPub ? 'Unpublish' : 'Publish'}</button>` : '<span style="font-size:11px;color:var(--muted);">Import first</span>'}
+          ${live ? `<button class="btn btn-outline btn-sm" onclick="openCmsLessonsModal('${c.id}')">Lessons</button>` : ''}
+          ${live ? `<button class="btn btn-outline btn-sm" onclick="openCmsQuizModal('${c.id}')">Quiz</button>` : ''}
+          ${live ? `<button class="btn btn-outline btn-sm" onclick="openCmsCourseModal('${c.id}')">Edit</button>` : ''}
+          ${live ? `<button class="btn btn-ghost btn-sm" style="color:var(--red);" onclick="deleteCmsCourse('${c.id}')">🗑️</button>` : ''}
+        </td>
+      </tr>`;
+    }).join('')}
+  </tbody></table>`;
+};
+
+window.runLibraryImport = async function() {
+  const btn = document.getElementById('importLibBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Importing draft library...'; }
+  try {
+    const res = await importLibraryToFirestore((done, total) => {
+      if (btn) btn.textContent = `Importing ${done}/${total}...`;
+    });
+    showToast(`Imported ${res.importedCourses} courses in draft (${res.skippedPublished} already published kept).`, 'success');
+    await window.refreshAllData();
+  } catch (err) {
+    console.error(err);
+    showToast('Import failed: ' + (err.message || 'Check admin permissions.'), 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '⬇️ Import Draft Library to Firestore'; }
+  }
+};
+
+window.runSkills80Import = async function() {
+  const btn = document.getElementById('import80Btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Importing 80 skills & 240 courses...'; }
+  try {
+    const res = await importSkills80ToFirestore((done, total) => {
+      if (btn) btn.textContent = `Importing ${done} skills / courses...`;
+    });
+    showToast(`Imported ${res.importedSkills} skills and ${res.importedCourses} courses in draft (${res.skippedPublished} already published kept).`, 'success');
+    await window.refreshAllData();
+  } catch (err) {
+    console.error(err);
+    showToast('Import failed: ' + (err.message || 'Check admin permissions.'), 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '⬇️ Import 80 Skills & 240 Courses'; }
+  }
+};
+
+window.toggleLibPublish = async function(courseId, nextStatus) {
+  try {
+    await setCourseLibraryStatus(courseId, nextStatus);
+    showToast(`Course ${nextStatus === 'published' ? 'published' : 'moved to draft'}.`, 'success');
+    await window.refreshAllData();
+  } catch (err) {
+    showToast('Could not update status: ' + (err.message || 'Error'), 'error');
+  }
+};
+
+window.openCmsCourseModal = function(courseId = '') {
+  const existing = state.courses.find(c => c.id === courseId) || {};
+  document.getElementById('cmsModalTitle').textContent = courseId ? 'Edit Course' : 'Create New Course';
+  document.getElementById('cmsModalBody').innerHTML = `
+    <div class="form-group"><label class="form-label">Course Title *</label><input id="cms-c-title" class="form-input" value="${escapeHTML(existing.title || '')}"/></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group"><label class="form-label">Skill *</label><select id="cms-c-skill" class="form-select">${LIBRARY_SKILLS.map(s => `<option value="${s.id}" ${existing.skillId === s.id ? 'selected' : ''}>${escapeHTML(s.name)}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Level *</label><select id="cms-c-level" class="form-select">${['Beginner','Intermediate','Advanced'].map(l => `<option value="${l}" ${(existing.level || existing.difficulty) === l ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group"><label class="form-label">Order</label><input type="number" id="cms-c-order" class="form-input" value="${existing.order || 1}"/></div>
+      <div class="form-group"><label class="form-label">Status</label><select id="cms-c-status" class="form-select"><option value="draft" ${existing.status === 'draft' ? 'selected' : ''}>draft</option><option value="published" ${existing.status === 'published' ? 'selected' : ''}>published</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Description *</label><textarea id="cms-c-desc" class="form-textarea" rows="3">${escapeHTML(existing.description || '')}</textarea></div>
+    <button class="btn btn-fill btn-full" onclick="saveCmsCourse('${courseId}')">Save Course →</button>`;
+  document.getElementById('cmsModal').classList.add('open');
+};
+
+window.saveCmsCourse = async function(courseId) {
+  const title = document.getElementById('cms-c-title').value.trim();
+  const skillId = document.getElementById('cms-c-skill').value;
+  const level = document.getElementById('cms-c-level').value;
+  const order = parseInt(document.getElementById('cms-c-order').value, 10) || 1;
+  const status = document.getElementById('cms-c-status').value;
+  const description = document.getElementById('cms-c-desc').value.trim();
+  if (!title || !description) return showToast('Title and description required.', 'warning');
+  const skill = LIBRARY_SKILLS.find(s => s.id === skillId) || LIBRARY_SKILLS[0];
+  const id = courseId || `${skillId}-${Date.now()}`;
+  await setDoc(doc(db, 'courses', id), {
+    id, title, skillId, skillName: skill.name, skillCategory: skill.name, categoryId: skill.categoryId,
+    level, difficulty: level, order, status, description, teacherId: 'doorskill-editorial', teacherName: 'DoorSkill Curriculum Team',
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+  document.getElementById('cmsModal').classList.remove('open');
+  showToast('Course saved!', 'success');
+  await window.refreshAllData();
+};
+
+window.deleteCmsCourse = async function(courseId) {
+  if (!confirm('Delete this course permanently?')) return;
+  await deleteDoc(doc(db, 'courses', courseId));
+  showToast('Course deleted.', 'info');
+  await window.refreshAllData();
+};
+
+window.openCmsLessonsModal = function(courseId) {
+  const lessons = state.lessons.filter(l => l.courseId === courseId).sort((a, b) => (a.order || 0) - (b.order || 0));
+  document.getElementById('cmsModalTitle').textContent = `Manage Lessons (${lessons.length})`;
+  document.getElementById('cmsModalBody').innerHTML = `
+    <div style="margin-bottom:16px;display:grid;gap:8px;">
+      ${lessons.map(l => `<div style="padding:10px;border:1px solid var(--border);border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div><strong>${l.order || 1}. ${escapeHTML(l.title)}</strong> <span class="badge">${escapeHTML(l.type || 'article')}</span> <span class="badge">${escapeHTML(l.status || 'draft')}</span></div>
+        <button class="btn btn-outline btn-sm" onclick="openEditLessonForm('${courseId}','${l.id}')">Edit</button>
+      </div>`).join('') || '<p style="font-size:13px;color:var(--muted);">No lessons yet.</p>'}
+    </div>
+    <button class="btn btn-fill btn-sm" onclick="openEditLessonForm('${courseId}','')">+ Add New Lesson</button>`;
+  document.getElementById('cmsModal').classList.add('open');
+};
+
+window.openEditLessonForm = function(courseId, lessonId) {
+  const l = state.lessons.find(x => x.id === lessonId) || {};
+  document.getElementById('cmsModalTitle').textContent = lessonId ? 'Edit Lesson' : 'Add New Lesson';
+  document.getElementById('cmsModalBody').innerHTML = `
+    <div class="form-group"><label class="form-label">Lesson Title *</label><input id="cms-l-title" class="form-input" value="${escapeHTML(l.title || '')}"/></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+      <div class="form-group"><label class="form-label">Type</label><select id="cms-l-type" class="form-select">${['article','video','pdf','quiz'].map(t => `<option value="${t}" ${l.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Order</label><input type="number" id="cms-l-order" class="form-input" value="${l.order || 1}"/></div>
+      <div class="form-group"><label class="form-label">Status</label><select id="cms-l-status" class="form-select"><option value="draft" ${l.status === 'draft' ? 'selected' : ''}>draft</option><option value="published" ${l.status === 'published' ? 'selected' : ''}>published</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Module Title</label><input id="cms-l-mod" class="form-input" value="${escapeHTML(l.moduleTitle || '')}"/></div>
+    <div class="form-group"><label class="form-label">Video URL (optional)</label><input id="cms-l-vid" class="form-input" value="${escapeHTML(l.videoUrl || '')}" placeholder="https://www.youtube.com/watch?v=..."/></div>
+    <div class="form-group"><label class="form-label">Authorized PDF URL (optional)</label><input id="cms-l-pdf" class="form-input" value="${escapeHTML(l.pdfUrl || '')}"/></div>
+    <div class="form-group"><label class="form-label">Lesson Content (Markdown supported) *</label><textarea id="cms-l-content" class="form-textarea" rows="6">${escapeHTML(typeof l.content === 'string' ? l.content : '')}</textarea></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost" onclick="openCmsLessonsModal('${courseId}')">← Back</button>
+      <button class="btn btn-fill" style="flex:1;" onclick="saveCmsLesson('${courseId}','${lessonId}')">Save Lesson →</button>
+    </div>`;
+};
+
+window.saveCmsLesson = async function(courseId, lessonId) {
+  const title = document.getElementById('cms-l-title').value.trim();
+  const type = document.getElementById('cms-l-type').value;
+  const order = parseInt(document.getElementById('cms-l-order').value, 10) || 1;
+  const status = document.getElementById('cms-l-status').value;
+  const moduleTitle = document.getElementById('cms-l-mod').value.trim();
+  const videoUrl = document.getElementById('cms-l-vid').value.trim();
+  const pdfUrl = document.getElementById('cms-l-pdf').value.trim();
+  const content = document.getElementById('cms-l-content').value;
+  if (!title) return showToast('Lesson title required.', 'warning');
+  const id = lessonId || `${courseId}-l-${Date.now()}`;
+  await setDoc(doc(db, 'lessons', id), {
+    id, courseId, title, type, order, status, moduleTitle, videoUrl, pdfUrl,
+    content: type === 'video' ? (videoUrl || content) : (type === 'pdf' ? (pdfUrl || content) : content),
+    teacherId: 'doorskill-editorial', updatedAt: serverTimestamp()
+  }, { merge: true });
+  showToast('Lesson saved!', 'success');
+  await window.refreshAllData();
+  openCmsLessonsModal(courseId);
+};
+
+window.openCmsQuizModal = async function(courseId) {
+  const qSnap = await getDoc(doc(db, 'quizzes', `${courseId}-quiz`)).catch(() => null);
+  const qz = qSnap && qSnap.exists() ? qSnap.data() : { title: 'Knowledge Check', passingPercentage: 60, questions: [] };
+  document.getElementById('cmsModalTitle').textContent = `Quiz Editor — ${courseId}`;
+  document.getElementById('cmsModalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+      <div class="form-group"><label class="form-label">Quiz Title</label><input id="cms-q-title" class="form-input" value="${escapeHTML(qz.title || '')}"/></div>
+      <div class="form-group"><label class="form-label">Passing %</label><input type="number" id="cms-q-pass" class="form-input" value="${qz.passingPercentage || 60}"/></div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <strong style="font-size:13px;">Existing Questions (${(qz.questions || []).length})</strong>
+      ${(qz.questions || []).map((q, i) => `<div style="padding:8px;border-bottom:1px solid var(--border);font-size:12.5px;">${i + 1}. ${escapeHTML(q.q || q.question || '')}</div>`).join('')}
+    </div>
+    <div class="form-group"><label class="form-label">Add MCQ Question</label><input id="cms-q-new" class="form-input" placeholder="Question prompt..."/></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" class="mb-12">
+      <input id="cms-q-o0" class="form-input" placeholder="Option A"/>
+      <input id="cms-q-o1" class="form-input" placeholder="Option B"/>
+      <input id="cms-q-o2" class="form-input" placeholder="Option C"/>
+      <input id="cms-q-o3" class="form-input" placeholder="Option D"/>
+    </div>
+    <div class="form-group"><label class="form-label">Correct Option Index (0=A, 1=B, 2=C, 3=D)</label><input type="number" id="cms-q-ans" class="form-input" value="0" min="0" max="3"/></div>
+    <button class="btn btn-fill btn-full" onclick="saveCmsQuiz('${courseId}')">Save Quiz →</button>`;
+  document.getElementById('cmsModal').classList.add('open');
+};
+
+window.saveCmsQuiz = async function(courseId) {
+  const qRef = doc(db, 'quizzes', `${courseId}-quiz`);
+  const qSnap = await getDoc(qRef).catch(() => null);
+  const existing = qSnap && qSnap.exists() ? (qSnap.data().questions || []) : [];
+  const newQ = document.getElementById('cms-q-new').value.trim();
+  if (newQ) {
+    existing.push({
+      q: newQ,
+      options: [0,1,2,3].map(i => document.getElementById(`cms-q-o${i}`).value.trim()).filter(Boolean),
+      ans: parseInt(document.getElementById('cms-q-ans').value, 10) || 0
+    });
+  }
+  await setDoc(qRef, {
+    id: `${courseId}-quiz`, courseId,
+    title: document.getElementById('cms-q-title').value.trim() || 'Knowledge Check',
+    passingPercentage: parseInt(document.getElementById('cms-q-pass').value, 10) || 60,
+    questions: existing, teacherId: 'doorskill-editorial', updatedAt: serverTimestamp()
+  }, { merge: true });
+  document.getElementById('cmsModal').classList.remove('open');
+  showToast('Quiz updated!', 'success');
+};
+
+window.openSourceReportModal = function() {
+  document.getElementById('cmsModalTitle').textContent = 'GitHub Source Attributions & Licenses';
+  document.getElementById('cmsModalBody').innerHTML = `<div style="max-height:60vh;overflow-y:auto;">
+    <table class="ds-table"><thead><tr><th>Repository</th><th>License</th><th>Mode</th><th>Skills</th></tr></thead><tbody>
+      ${LIBRARY_SOURCES.map(s => `<tr>
+        <td><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener">${escapeHTML(s.repo)}</a></td>
+        <td>${escapeHTML(s.license)}</td>
+        <td><span class="badge">${escapeHTML(s.importMode)}</span></td>
+        <td style="font-size:12px;">${(s.skills || []).join(', ')}</td>
+      </tr>`).join('')}
+    </tbody></table></div>`;
+  document.getElementById('cmsModal').classList.add('open');
+};
+
 window.adminLogout = async function() {
   await signOut(auth);
   DS.clear();
@@ -1163,7 +1482,7 @@ function openPage(id, btn) {
     'adm-community': 'Community Moderation', 'adm-notifications': 'Notifications',
     'adm-settings': 'Platform Settings', 'adm-competitions': 'Competitions & Challenges',
     'adm-training': 'Training Programs & Academy', 'adm-scoring': 'Scoring Rules & Fairness',
-    'adm-security': 'Suspicious Activity & Audits'
+    'adm-security': 'Suspicious Activity & Audits', 'adm-library': '10-Skill Content Library'
   };
   document.getElementById('topbarPageTitle').textContent = titleMap[id] || 'Admin';
   document.getElementById('admSidebar').classList.remove('open');

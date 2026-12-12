@@ -28,6 +28,7 @@ import {
   handleSubmitVerifiedFeedback,
   handleRecomputeTeacherScore
 } from './teachers.js';
+import { handleSendNotification } from './notifications.js';
 
 const ROUTES = {
   '/api/startTimedAttempt': handleStartTimedAttempt,
@@ -36,7 +37,8 @@ const ROUTES = {
   '/api/completeTrainingModule': handleCompleteTrainingModule,
   '/api/submitVerifiedFeedback': handleSubmitVerifiedFeedback,
   '/api/recomputeTeacherScore': handleRecomputeTeacherScore,
-  '/api/publishCompetitionResults': handlePublishCompetitionResults
+  '/api/publishCompetitionResults': handlePublishCompetitionResults,
+  '/api/sendNotification': handleSendNotification
 };
 
 export default {

@@ -144,6 +144,11 @@ function findInDefaults() {
 
 async function initSkillPage() {
   findInDefaults();
+  // Resolve category name from categoryId
+  let resolvedCatName = resolvedCat;
+  for (const cat of DS_CATEGORIES) {
+    if (cat.id === resolvedCat) { resolvedCatName = cat.name; break; }
+  }
   try {
     const sSnap = await getDoc(doc(db, 'skills', skillId));
     if (sSnap.exists()) {
@@ -151,6 +156,10 @@ async function initSkillPage() {
       resolvedName = sd.name || resolvedName;
       resolvedIcon = sd.icon || resolvedIcon;
       resolvedCat  = sd.categoryId || resolvedCat;
+      // Resolve category name
+      for (const cat of DS_CATEGORIES) {
+        if (cat.id === resolvedCat) { resolvedCatName = cat.name; break; }
+      }
       if (sd.description) document.getElementById('skillDesc').textContent = sd.description;
     }
   } catch (e) {}
@@ -158,7 +167,7 @@ async function initSkillPage() {
   document.title = `${resolvedName} — DoorSkill`;
   document.getElementById('crumbSkill').textContent = resolvedName;
   document.getElementById('skillIcon').textContent = resolvedIcon;
-  document.getElementById('skillCatBadge').textContent = resolvedCat;
+  document.getElementById('skillCatBadge').textContent = resolvedCatName;
   document.getElementById('skillTitle').textContent = resolvedName;
   document.getElementById('teachSkillName').textContent = resolvedName;
 

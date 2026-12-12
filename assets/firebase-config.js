@@ -25,7 +25,9 @@
     storageBucket: "doorskill-beff1.firebasestorage.app",
     messagingSenderId: "620272735898",
     appId: "1:620272735898:web:b35d24737ef79c01a67123",
-    measurementId: "G-BNMTE2V0B2"
+    measurementId: "G-BNMTE2V0B2",
+    // VAPID public key from Firebase Console → Cloud Messaging → Web Push certificates.
+    vapidKey: "BJv5j1G9lm9vqtxE4YJi-6tQdfbhLMm3sFku0IiQbbW5ZvFOqeoS9Gy5s_iqeFzLa7YKhF4JhkmgWDFsYg5Q_jg"
   };
 
   var overrides = {};
@@ -49,7 +51,15 @@
       var meta = doc.querySelector('meta[name="' + metaMap[key] + '"]');
       if (meta && meta.getAttribute("content")) overrides[key] = meta.getAttribute("content");
     });
+
+    // Optional VAPID public key override via <meta name="firebase-vapid-key" content="...">.
+    var vapidMeta = doc.querySelector('meta[name="firebase-vapid-key"]');
+    if (vapidMeta && vapidMeta.getAttribute("content")) {
+      overrides.vapidKey = vapidMeta.getAttribute("content");
+    }
   }
 
   root.DS_FIREBASE_CONFIG = Object.assign({}, DEFAULTS, overrides);
+  // Expose VAPID public key globally for the FCM service module.
+  root.DS_VAPID_PUBLIC_KEY = overrides.vapidKey || DEFAULTS.vapidKey || null;
 })(typeof window !== "undefined" ? window : globalThis);

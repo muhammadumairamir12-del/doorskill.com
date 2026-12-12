@@ -310,5 +310,15 @@ service cloud.firestore {
     match /importReports/{reportId} {
       allow read, write: if isAdmin();
     }
+
+    // FCM push tokens — one per user (web). Users own their token; admins read all to send pushes.
+    match /fcmTokens/{tokenId} {
+      allow read: if isOwner(tokenId) || isAdmin();
+      allow create: if isSignedIn() &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.platform == 'web';
+      allow update: if isOwner(tokenId) || isAdmin();
+      allow delete: if isOwner(tokenId) || isAdmin();
+    }
   }
 }

@@ -171,6 +171,7 @@ body{background:var(--cream);min-height:100vh;display:flex;flex-direction:column
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, serverTimestamp, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { DS_FCM } from "../assets/services/fcm-service.js";
 
 const app  = initializeApp(DS_FIREBASE_CONFIG);
 const auth = getAuth(app);
@@ -207,7 +208,20 @@ onAuthStateChanged(auth, async user => {
     return;
   }
   await initWorkspace();
+  await initLearningFcm();
 });
+
+async function initLearningFcm(){
+  try {
+    await DS_FCM.init();
+    if (!DS_FCM.supported) return;
+    DS_FCM.onForegroundMessage((payload) => {
+      showToast(`${payload.title}: ${payload.body}`, 'info', 6000);
+    });
+  } catch (e) {
+    console.warn('[DoorSkill] Learning FCM init error:', e);
+  }
+}
 
 async function initWorkspace() {
   showLoad('Loading Course...', 'Fetching lessons and progress');
