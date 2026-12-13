@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Free Course Lessons, Quizzes & Resources — DoorSkill</title>
+<title>Course Lessons, Quizzes & Resources — DoorSkill</title>
 <meta name="description" content="Access free course lessons, downloadable study guides, and interactive quizzes taught by reviewed teachers on DoorSkill. Learn at your own pace."/>
 <link rel="canonical" href="https://www.doorskill.com/pages/course.html"/>
 <link rel="alternate" hreflang="en" href="https://www.doorskill.com/pages/course.html"/>
 <link rel="alternate" hreflang="x-default" href="https://www.doorskill.com/pages/course.html"/>
-<meta property="og:title" content="Free Course Lessons, Quizzes &amp; Resources — DoorSkill"/>
+<meta property="og:title" content="Course Lessons, Quizzes & Resources — DoorSkill"/>
 <meta property="og:description" content="Access free course lessons, downloadable study guides, and interactive quizzes taught by reviewed teachers on DoorSkill. Learn at your own pace."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://www.doorskill.com/pages/course.html"/>
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:image" content="https://www.doorskill.com/assets/og-preview.png"/>
-<meta name="twitter:title" content="Free Course Lessons, Quizzes &amp; Resources — DoorSkill"/>
+<meta name="twitter:title" content="Course Lessons, Quizzes & Resources — DoorSkill"/>
 <meta name="twitter:description" content="Access free course lessons, downloadable study guides, and interactive quizzes taught by reviewed teachers on DoorSkill. Learn at your own pace."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -88,7 +88,7 @@
         </div>
 
         <div class="card p-24 mt-24" id="courseExtrasBox" style="display:none;margin-top:24px;">
-          <h2 style="font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--dark);margin-bottom:14px;">Exercises, Projects &amp; Resources</h2>
+          <h2 style="font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--dark);margin-bottom:14px;">Exercises, Projects & Resources</h2>
           <div id="courseExtrasBody" style="display:grid;gap:14px;"></div>
         </div>
       </div>
@@ -120,11 +120,7 @@ initNavScroll();
 initMobileMenu();
 </script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, serverTimestamp, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-const app = initializeApp(DS_FIREBASE_CONFIG);
-const db  = getFirestore(app);
+import { EXTRACTED_COURSES } from '../assets/data/extracted-content.js';
 
 const params = new URLSearchParams(window.location.search);
 const courseId = params.get('id');
@@ -135,14 +131,15 @@ async function loadCourse() {
     document.getElementById('cTitle').textContent = 'Course Not Found';
     return;
   }
+
   try {
-    const cSnap = await getDoc(doc(db, 'courses', courseId));
-    if (!cSnap.exists()) {
+    courseData = EXTRACTED_COURSES.find(c => c.id === courseId);
+    if (!courseData) {
       document.getElementById('cTitle').textContent = 'Course Not Found';
       document.getElementById('cDesc').textContent = 'This course could not be found.';
       return;
     }
-    courseData = { id: cSnap.id, ...cSnap.data() };
+
     const uid = localStorage.getItem('ds_uid');
     const role = localStorage.getItem('ds_role');
     if (courseData.status !== 'published' && courseData.teacherId !== uid && role !== 'admin') {
@@ -152,6 +149,7 @@ async function loadCourse() {
       document.getElementById('syllabusList').innerHTML = '<div class="empty-state p-24"><div class="empty-icon">🔒</div><h3>Not Publicly Available</h3><p>Only published courses reviewed by the DoorSkill team are open for enrollment.</p><a href="explore.html" class="btn btn-fill btn-sm">Explore Published Skills</a></div>';
       return;
     }
+
     document.title = `${courseData.title} — DoorSkill`;
     document.getElementById('cCrumb').textContent = courseData.title;
     document.getElementById('cCatBadge').textContent = courseData.skillName || courseData.skillCategory || 'Course';
@@ -172,66 +170,71 @@ async function loadCourse() {
       document.getElementById('outcomesList').innerHTML = courseData.outcomes.map(o => `<li style="font-size:14px;color:var(--mid);">✅ ${o}</li>`).join('');
     }
 
-    if (courseData.teacherId) {
-      try {
-        const tSnap = await getDoc(doc(db, 'teachers', courseData.teacherId));
-        if (tSnap.exists() && tSnap.data().bio) {
-          document.getElementById('tBio').textContent = tSnap.data().bio;
-        }
-      } catch (e) {}
-    }
+    // Build syllabus from modules and lessons
+    const icons = { video: '📹', pdf: '📄', text: '📝', article: '📖', quiz: '🎯', exercise: '🧪', project: '🏆' };
+    let syllabusHtml = '';
+    let lessonNum = 0;
 
-    // Load lessons titles
-    const lSnap = await getDocs(query(collection(db, 'lessons'), where('courseId', '==', courseId)));
-    const lessons = [];
-    lSnap.forEach(d => lessons.push({ id: d.id, ...d.data() }));
-    lessons.sort((a, b) => (a.order || 0) - (b.order || 0));
-    document.getElementById('cLessonCount').textContent = lessons.length || courseData.lessonCount || 0;
+    for (const m of courseData.modules) {
+      const moduleLessons = courseData.lessons.filter(l => l.moduleId === m.id);
+      syllabusHtml += `<div style="padding:14px 18px;border-bottom:1px solid var(--border);gap:12px;">
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          <span style="width:28px;height:28px;border-radius:50%;background:var(--pink-bg);color:var(--rose);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${m.order}</span>
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:600;font-size:14px;color:var(--dark);">${escapeHTML(m.title)}</div>
+            <div style="font-size:12px;color:var(--muted);">${moduleLessons.length} lessons</div>
+          </div>
+        </div>
+      </div>`;
 
-    if (lessons.length === 0) {
-      document.getElementById('syllabusList').innerHTML = '<div class="empty-state p-24"><div class="empty-icon">📖</div><h3>Lessons Coming Soon</h3><p>The teacher is finalizing lessons for this course.</p></div>';
-    } else {
-      const icons = { video: '📹', pdf: '📄', text: '📝', article: '📖', quiz: '🎯', exercise: '🧪', project: '🏆' };
-      document.getElementById('syllabusList').innerHTML = lessons.map((l, idx) => `
-        <div class="syllabus-item">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <span style="width:28px;height:28px;border-radius:50%;background:var(--pink-bg);color:var(--rose);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;">${idx + 1}</span>
-            <div>
+      for (const l of moduleLessons) {
+        lessonNum++;
+        const icon = icons[l.type] || '📖';
+        syllabusHtml += `<div class="syllabus-item">
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <span style="width:28px;height:28px;border-radius:50%;background:var(--pink-bg);color:var(--rose);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${lessonNum}</span>
+            <div style="min-width:0;flex:1;">
               <div style="font-weight:600;font-size:14px;color:var(--dark);">${escapeHTML(l.title)}</div>
-              <div style="font-size:12px;color:var(--muted);">${l.moduleTitle ? escapeHTML(l.moduleTitle) + ' · ' : ''}${icons[l.type] || '📖'} ${(l.type || 'lesson').toUpperCase()}</div>
+              <div style="font-size:12px;color:var(--muted);">${icons[l.type] || '📖'} ${(l.type || 'lesson').toUpperCase()} ${l.duration ? '· ' + l.duration + ' min' : ''}</div>
             </div>
           </div>
-          <span style="font-size:12px;color:var(--muted);font-weight:600;">${l.duration ? l.duration + ' min' : 'Free'}</span>
-        </div>`).join('');
+          <span style="font-size:12px;color:var(--muted);font-weight:600;">Free</span>
+        </div>`;
+      }
     }
+    document.getElementById('syllabusList').innerHTML = syllabusHtml;
 
-    // Load exercises, project, resources, and attribution
+    // Load exercises, project, resources, attribution
     try {
       const [exSnap, resSnap, projSnap] = await Promise.all([
-        getDocs(query(collection(db, 'exercises'), where('courseId', '==', courseId))),
-        getDocs(query(collection(db, 'resources'), where('courseId', '==', courseId))),
-        getDocs(query(collection(db, 'projects'), where('courseId', '==', courseId)))
+        // These come from extracted data, no Firebase needed
+        Promise.resolve(courseData.exercises || []),
+        Promise.resolve(courseData.resourceLinks || []),
+        Promise.resolve(courseData.project || null)
       ]);
+
       const parts = [];
-      exSnap.forEach(d => {
-        const ex = d.data();
+
+      exSnap.forEach(ex => {
         parts.push(`<div><strong>🧪 Exercise: ${escapeHTML(ex.title)}</strong><p style="font-size:13px;color:var(--mid);margin-top:4px;">${escapeHTML(ex.instructions || '')}</p></div>`);
       });
-      projSnap.forEach(d => {
-        const pr = d.data();
+
+      projSnap.forEach(pr => {
         parts.push(`<div><strong>🏆 Real-World Project: ${escapeHTML(pr.title)}</strong><p style="font-size:13px;color:var(--mid);margin-top:4px;">${escapeHTML(pr.description || '')}</p></div>`);
       });
-      if (!resSnap.empty) {
+
+      if (resSnap.length > 0) {
         const links = [];
-        resSnap.forEach(d => {
-          const r = d.data();
+        resSnap.forEach(r => {
           links.push(`<a href="${escapeHTML(r.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--rose-dk);font-weight:600;">${escapeHTML(r.title)} ↗</a>`);
         });
         parts.push(`<div><strong>🔗 Recommended Resources</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:13px;">${links.join('')}</div></div>`);
       }
+
       if (courseData.sourceAttribution) {
         parts.push(`<div style="font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px;">Source Attribution: ${escapeHTML(courseData.sourceAttribution)} · License: ${escapeHTML(courseData.license || 'Open License')}</div>`);
       }
+
       if (parts.length > 0) {
         document.getElementById('courseExtrasBox').style.display = 'block';
         document.getElementById('courseExtrasBody').innerHTML = parts.join('');
@@ -287,6 +290,11 @@ window.enrollAndStart = async function() {
 };
 
 loadCourse();
+</script>
+<script type="module">
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { doc, getDoc, updateDoc, arrayUnion, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { auth, db } from "../assets/services/firebase-client.js";
 </script>
 </body>
 </html>

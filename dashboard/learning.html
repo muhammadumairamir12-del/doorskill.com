@@ -56,6 +56,9 @@ body{background:var(--cream);min-height:100vh;display:flex;flex-direction:column
 .quiz-opt{display:flex;align-items:center;gap:12px;padding:12px 16px;border:2px solid var(--border);border-radius:12px;cursor:pointer;margin-bottom:8px;font-size:14px;font-weight:500;transition:all .2s;}
 .quiz-opt:hover{border-color:var(--rose-md);background:var(--pink-bg);}
 .quiz-opt.selected{border-color:var(--rose);background:var(--rose-lt);}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-lt);}
+.quiz-opt.wrong{border-color:var(--red);background:var(--red-lt);}
+.quiz-letter{width:30px;height:30px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
 .learn-bottom{background:#fff;border-top:1.5px solid var(--border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;bottom:0;z-index:100;}
 .notes-panel{width:320px;background:#fff;border-left:1.5px solid var(--border);position:fixed;top:62px;right:0;bottom:0;z-index:200;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s;}
 .notes-panel.open{transform:translateX(0);}
@@ -168,6 +171,7 @@ body{background:var(--cream);min-height:100vh;display:flex;flex-direction:column
 
 <script src="../assets/shared.js"></script>
 <script type="module">
+import { EXTRACTED_COURSES } from '../assets/data/extracted-content.js';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, serverTimestamp, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -226,17 +230,11 @@ async function initLearningFcm(){
 async function initWorkspace() {
   showLoad('Loading Course...', 'Fetching lessons and progress');
   try {
-    const cSnap = await getDoc(doc(db, 'courses', courseId));
-    if (!cSnap.exists()) {
+    // Load course from extracted content
+    courseData = EXTRACTED_COURSES.find(c => c.id === courseId);
+    if (!courseData) {
       hideLoad();
       renderError('Course Not Found', 'This course does not exist or has been removed.');
-      return;
-    }
-    courseData = { id: cSnap.id, ...cSnap.data() };
-    const role = localStorage.getItem('ds_role');
-    if (courseData.status !== 'published' && courseData.teacherId !== currentUID && role !== 'admin') {
-      hideLoad();
-      renderError('Course Under Review', 'This course is not published yet. Please check back once reviewed by our team.');
       return;
     }
     document.getElementById('topCourseTitle').textContent = courseData.title || 'Course';
@@ -275,25 +273,44 @@ async function initWorkspace() {
       await updateDoc(doc(db, 'enrollments', enrollmentDocId), { lastAccessed: serverTimestamp() }).catch(() => {});
     }
 
-    const lSnap = await getDocs(query(collection(db, 'lessons'), where('courseId', '==', courseId)));
+    // Build lessons from extracted course data
     lessons = [];
-    lSnap.forEach(d => lessons.push({ id: d.id, ...d.data() }));
-    lessons.sort((a, b) => (a.order || 0) - (b.order || 0));
+    let lessonOrder = 0;
+    for (const m of courseData.modules) {
+      const moduleLessons = courseData.lessons.filter(l => l.moduleId === m.id);
+      for (const l of moduleLessons) {
+        lessonOrder++;
+        lessons.push({
+          id: l.id,
+          courseId: courseId,
+          skillId: courseData.skillId,
+          moduleId: m.id,
+          moduleTitle: m.title,
+          title: l.title,
+          order: l.order || lessonOrder,
+          type: l.type || 'article',
+          content: l.content || '',
+          videoUrl: l.videoUrl || '',
+          pdfUrl: l.pdfUrl || '',
+          duration: l.duration || '15 min',
+          status: 'draft',
+          teacherId: 'doorskill-editorial'
+        });
+      }
+    }
 
-    // Load exercises, quiz, project, resources, and student learningProgress
+    // Load exercises, quiz, project, resources from extracted course data
+    courseExercises = courseData.exercises || [];
+    courseQuiz = courseData.quizzes ? { id: `${courseId}-quiz`, ...courseData.quizzes[0], questions: courseData.quizzes } : null;
+    courseProject = courseData.project || null;
+    courseResources = courseData.resourceLinks || [];
+
+    // Load student learningProgress from Firestore
     try {
-      const [exS, qzS, prS, rsS, pgS] = await Promise.all([
-        getDocs(query(collection(db, 'exercises'), where('courseId', '==', courseId))),
-        getDocs(query(collection(db, 'quizzes'), where('courseId', '==', courseId))),
-        getDocs(query(collection(db, 'projects'), where('courseId', '==', courseId))),
-        getDocs(query(collection(db, 'resources'), where('courseId', '==', courseId))),
-        getDoc(doc(db, 'learningProgress', `${currentUID}_${courseId}`))
-      ]);
-      courseExercises = exS.docs.map(d => ({ id: d.id, ...d.data() }));
-      courseQuiz = qzS.empty ? null : { id: qzS.docs[0].id, ...qzS.docs[0].data() };
-      courseProject = prS.empty ? null : { id: prS.docs[0].id, ...prS.docs[0].data() };
-      courseResources = rsS.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (pgS.exists()) studentProgress = { completedExercises: [], ...pgS.data() };
+      const pgS = await getDoc(doc(db, 'learningProgress', `${currentUID}_${courseId}`));
+      if (pgS.exists()) {
+        studentProgress = { completedExercises: [], ...pgS.data() };
+      }
     } catch (e) {}
 
     hideLoad();
@@ -477,7 +494,7 @@ async function renderActiveLesson() {
   }
 
   if (courseData?.sourceAttribution) {
-    extrasHTML += `<div class="credits-bar"><span><strong>Original Source &amp; Credits:</strong> ${escapeHTML(courseData.sourceAttribution)} (${escapeHTML(courseData.license || 'Open License')})</span><span>Learn directly on DoorSkill</span></div>`;
+    extrasHTML += `<div class="credits-bar"><span><strong>Original Source & Credits:</strong> ${escapeHTML(courseData.sourceAttribution)} (${escapeHTML(courseData.license || 'Open License')})</span><span>Learn directly on DoorSkill</span></div>`;
   }
 
   document.getElementById('learnStage').innerHTML = `
@@ -731,7 +748,7 @@ window.saveNotes = async function() {
   } catch (e) {
     document.getElementById('notesSaveStatus').textContent = 'Failed to save';
   }
-};
+}
 </script>
 <script>
 function toggleCurriculum() {

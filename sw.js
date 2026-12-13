@@ -30,8 +30,7 @@ messaging.onBackgroundMessage((payload) => {
 
   const options = {
     body: notification.body || '',
-    icon: notification.icon || '/assets/logo.png',
-    badge: '/assets/badge.png',
+    icon: '/assets/logo.png',
     vibrate: [100, 50, 100],
     tag: data.tag || 'doorskill',
     renotify: data.renotify !== false,
@@ -96,8 +95,7 @@ self.addEventListener('push', (event) => {
     const data = event.data.json();
     const options = {
       body: data.body || '',
-      icon: data.icon || '/assets/logo.png',
-      badge: '/assets/badge.png',
+      icon: '/assets/logo.png',
       vibrate: [100, 50, 100],
       data: {
         url: data.url || '/',

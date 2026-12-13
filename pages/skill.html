@@ -8,8 +8,8 @@
 <link rel="canonical" href="https://www.doorskill.com/pages/skill.html"/>
 <link rel="alternate" hreflang="en" href="https://www.doorskill.com/pages/skill.html"/>
 <link rel="alternate" hreflang="x-default" href="https://www.doorskill.com/pages/skill.html"/>
-<meta property="og:title" content="Learn This Skill Free — Lessons &amp; Practice | DoorSkill"/>
-<meta property="og:description" content="Master this skill on DoorSkill with free courses, step-by-step lessons, practice challenges, and community support. Start learning today."/>
+<meta property="og:title" content="Learn This Skill Free — Lessons & Practice | DoorSkill"/>
+<meta property="og:description" content="Master this skill on DoorSkill with free courses, step-by-step lessons, practice challenges, and community support."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://www.doorskill.com/pages/skill.html"/>
 <meta property="og:site_name" content="DoorSkill"/>
@@ -18,8 +18,8 @@
 <meta property="og:image:height" content="630"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:image" content="https://www.doorskill.com/assets/og-preview.png"/>
-<meta name="twitter:title" content="Learn This Skill Free — Lessons &amp; Practice | DoorSkill"/>
-<meta name="twitter:description" content="Master this skill on DoorSkill with free courses, step-by-step lessons, practice challenges, and community support. Start learning today."/>
+<meta name="twitter:title" content="Learn This Skill Free — Lessons & Practice | DoorSkill"/>
+<meta name="twitter:description" content="Master this skill on DoorSkill with free courses, step-by-step lessons, practice challenges, and community support."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
@@ -33,6 +33,12 @@
 .breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:16px;}
 .breadcrumb a{color:var(--rose);text-decoration:none;font-weight:600;}
 .skill-hero-grid{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;}
+.stats-strip{display:flex;gap:0;justify-content:center;background:rgba(255,255,255,.75);backdrop-filter:blur(12px);border:1.5px solid var(--border);border-radius:20px;padding:22px 40px;max-width:700px;width:100%;position:relative;z-index:1;margin-top:40px;}
+.stat{text-align:center;flex:1;position:relative;}
+.stat:not(:last-child)::after{content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);width:1px;height:40px;background:var(--border);}
+.stat-num{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--rose);line-height:1;}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:4px;}
+@media(max-width:900px){#skillLayout{grid-template-columns:1fr!important;}}
 </style>
 </head>
 <body>
@@ -55,6 +61,17 @@
         <a href="community.html" class="btn btn-outline btn-lg">💬 Ask Community</a>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- Live Skill Stats -->
+<section class="ds-section" style="padding:60px 5%;">
+  <div class="stats-strip">
+    <div class="stat"><div class="stat-num" id="stat-courses">0</div><div class="stat-lbl">Courses</div></div>
+    <div class="stat"><div class="stat-num" id="stat-lessons">0</div><div class="stat-lbl">Lessons</div></div>
+    <div class="stat"><div class="stat-num" id="stat-exercises">0</div><div class="stat-lbl">Exercises</div></div>
+    <div class="stat"><div class="stat-num" id="stat-quizzes">0</div><div class="stat-lbl">Quizzes</div></div>
+    <div class="stat"><div class="stat-num" id="stat-projects">0</div><div class="stat-lbl">Projects</div></div>
   </div>
 </section>
 
@@ -110,66 +127,51 @@ document.getElementById('footerMount').innerHTML = getFooterHTML('../');
 initNavScroll();
 initMobileMenu();
 </script>
-<style>
-@media(max-width:900px){#skillLayout{grid-template-columns:1fr!important;}}
-</style>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, doc, getDoc, getDocs, updateDoc, collection, query, where, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-const app = initializeApp(DS_FIREBASE_CONFIG);
-const db  = getFirestore(app);
+import { EXTRACTED_SKILLS, EXTRACTED_COURSES } from '../assets/data/extracted-content.js';
 
 const params = new URLSearchParams(window.location.search);
-const skillId = params.get('id') || 'programming';
+const skillId = params.get('id') || 'html-css';
 const rawName = params.get('name');
 
 let resolvedName = rawName || skillId.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 let resolvedIcon = '📚';
-let resolvedCat  = 'Skill';
-
-function findInDefaults() {
-  for (const cat of DS_CATEGORIES) {
-    for (const s of cat.skills) {
-      const slug = s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      if (slug === skillId || s.toLowerCase() === resolvedName.toLowerCase()) {
-        resolvedName = s;
-        resolvedIcon = cat.icon;
-        resolvedCat  = cat.name;
-        return;
-      }
-    }
-  }
-}
+let resolvedCat = 'Skill';
+let skillCoursesList = [];
 
 async function initSkillPage() {
-  findInDefaults();
-  // Resolve category name from categoryId
-  let resolvedCatName = resolvedCat;
-  for (const cat of DS_CATEGORIES) {
-    if (cat.id === resolvedCat) { resolvedCatName = cat.name; break; }
+  // Find skill in extracted data
+  const skill = EXTRACTED_SKILLS.find(s => s.id === skillId || s.name.toLowerCase() === resolvedName.toLowerCase());
+  if (skill) {
+    resolvedName = skill.name;
+    resolvedIcon = skill.icon;
+    resolvedCat = skill.categoryName;
+    document.getElementById('skillDesc').textContent = skill.description;
   }
-  try {
-    const sSnap = await getDoc(doc(db, 'skills', skillId));
-    if (sSnap.exists()) {
-      const sd = sSnap.data();
-      resolvedName = sd.name || resolvedName;
-      resolvedIcon = sd.icon || resolvedIcon;
-      resolvedCat  = sd.categoryId || resolvedCat;
-      // Resolve category name
-      for (const cat of DS_CATEGORIES) {
-        if (cat.id === resolvedCat) { resolvedCatName = cat.name; break; }
-      }
-      if (sd.description) document.getElementById('skillDesc').textContent = sd.description;
-    }
-  } catch (e) {}
 
   document.title = `${resolvedName} — DoorSkill`;
   document.getElementById('crumbSkill').textContent = resolvedName;
   document.getElementById('skillIcon').textContent = resolvedIcon;
-  document.getElementById('skillCatBadge').textContent = resolvedCatName;
+  document.getElementById('skillCatBadge').textContent = resolvedCat;
   document.getElementById('skillTitle').textContent = resolvedName;
   document.getElementById('teachSkillName').textContent = resolvedName;
+
+  // Load courses for this skill from extracted data
+  skillCoursesList = EXTRACTED_COURSES.filter(c =>
+    c.skillId === skillId || c.skillName.toLowerCase() === resolvedName.toLowerCase()
+  ).sort((a, b) => (a.order || 99) - (b.order || 99));
+
+  // Compute stats
+  const totalLessons = skillCoursesList.reduce((sum, c) => sum + (c.lessonCount || 0), 0);
+  const totalExercises = skillCoursesList.reduce((sum, c) => sum + (c.exercises || []).length, 0);
+  const totalQuizzes = skillCoursesList.reduce((sum, c) => sum + (c.quizzes || []).length, 0);
+  const totalProjects = skillCoursesList.filter(c => c.project).length;
+
+  document.getElementById('stat-courses').textContent = skillCoursesList.length;
+  document.getElementById('stat-lessons').textContent = totalLessons;
+  document.getElementById('stat-exercises').textContent = totalExercises;
+  document.getElementById('stat-quizzes').textContent = totalQuizzes;
+  document.getElementById('stat-projects').textContent = totalProjects;
 
   // Check if already joined
   const uid = localStorage.getItem('ds_uid');
@@ -184,9 +186,8 @@ async function initSkillPage() {
     } catch (e) {}
   }
 
-  // Load courses with Beginner / Intermediate / Advanced filter
+  // Render courses
   const cGrid = document.getElementById('skillCourses');
-  let skillCoursesList = [];
   window.renderSkillCourses = function(level = 'all') {
     const shown = level === 'all'
       ? skillCoursesList
@@ -201,10 +202,11 @@ async function initSkillPage() {
         <div class="p-20">
           <span class="badge mb-8">${c.difficulty || c.level || 'Beginner'}</span>
           <h3 style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;">${escapeHTML(c.title)}</h3>
-          <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">By ${escapeHTML(c.teacherName || 'Instructor')} · ${c.lessonCount || 0} lessons</p>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">${c.lessonCount || 0} lessons · ${c.estimatedDuration || 'Self-paced'}</p>
           <a href="course.html?id=${c.id}" class="btn btn-fill btn-sm btn-full">View Course →</a>
         </div>
-      </div>`).join('');
+      </div>
+    `).join('');
   };
   window.filterSkillLevel = function(level, btn) {
     document.querySelectorAll('#skillLevelFilters .btn').forEach(b => b.className = 'btn btn-ghost btn-sm');
@@ -212,46 +214,7 @@ async function initSkillPage() {
     window.renderSkillCourses(level);
   };
 
-  try {
-    const cSnap = await getDocs(collection(db, 'courses'));
-    cSnap.forEach(d => {
-      const cd = d.data();
-      const ok = cd.status === 'published';
-      const match = (cd.skillId && cd.skillId.toLowerCase() === skillId.toLowerCase()) ||
-                    (cd.categoryId && cd.categoryId.toLowerCase() === skillId.toLowerCase()) ||
-                    (cd.skillName && cd.skillName.toLowerCase() === resolvedName.toLowerCase());
-      if (ok && match) skillCoursesList.push({ id: d.id, ...cd });
-    });
-    skillCoursesList.sort((a, b) => (a.order || 99) - (b.order || 99));
-    window.renderSkillCourses('all');
-  } catch (e) {
-    cGrid.innerHTML = `<div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">📚</div><h3>Explore Other Skills</h3></div>`;
-  }
-
-  // Load daily tests for this skill
-  const tBox = document.getElementById('skillTests');
-  try {
-    const tSnap = await getDocs(collection(db, 'dailyTests'));
-    const tests = [];
-    tSnap.forEach(d => {
-      const td = d.data();
-      if ((td.skillId || '').toLowerCase() === resolvedName.toLowerCase() || (td.skillId || '').toLowerCase() === skillId.toLowerCase()) {
-        tests.push({ id: d.id, ...td });
-      }
-    });
-    if (tests.length === 0) {
-      tBox.innerHTML = `<div class="empty-state card p-24"><div class="empty-icon">📝</div><h3>No Daily Tests Yet</h3><p>Daily tests for ${resolvedName} will appear here once added by teachers or admins.</p></div>`;
-    } else {
-      tBox.innerHTML = tests.map(t => `
-        <div class="card p-20 mb-12" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-          <div>
-            <div style="font-weight:700;font-size:15px;color:var(--dark);">${t.title}</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px;">${(t.questions || []).length} questions</div>
-          </div>
-          <a href="../dashboard/student.html#tests" class="btn btn-fill btn-sm">Attempt in Dashboard →</a>
-        </div>`).join('');
-    }
-  } catch (e) {}
+  window.renderSkillCourses('all');
 
   // Load skill leaderboard (real data only)
   try {
@@ -269,6 +232,13 @@ async function initSkillPage() {
     }
   } catch (e) {}
 }
+
+initSkillPage();
+</script>
+<script type="module">
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { doc, getDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { auth, db } from "../assets/services/firebase-client.js";
 
 window.joinSkill = async function() {
   const uid = localStorage.getItem('ds_uid');
@@ -291,8 +261,6 @@ window.joinSkill = async function() {
     showToast('Failed to join skill. Please try again.', 'error');
   }
 };
-
-initSkillPage();
 </script>
 </body>
 </html>

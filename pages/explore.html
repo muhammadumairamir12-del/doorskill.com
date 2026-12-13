@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Explore 150+ Free Skills & Online Courses — DoorSkill</title>
-<meta name="description" content="Search and filter hundreds of free skills across coding, design, business, languages, and practical trades. Start learning on DoorSkill at zero cost."/>
+<title>Explore 80 Free Skills & Online Courses — DoorSkill</title>
+<meta name="description" content="Explore 80 free skills across 10 categories on DoorSkill. Learn AI, Web Development, Python, Design, Marketing, Freelancing, Video Editing, Business, English."/>
 <link rel="canonical" href="https://www.doorskill.com/pages/explore.html"/>
 <link rel="alternate" hreflang="en" href="https://www.doorskill.com/pages/explore.html"/>
 <link rel="alternate" hreflang="x-default" href="https://www.doorskill.com/pages/explore.html"/>
-<meta property="og:title" content="Explore 150+ Free Skills &amp; Online Courses — DoorSkill"/>
-<meta property="og:description" content="Search and filter hundreds of free skills across coding, design, business, languages, and practical trades. Start learning on DoorSkill at zero cost."/>
+<meta property="og:title" content="Explore 80 Free Skills & Online Courses — DoorSkill"/>
+<meta property="og:description" content="Discover and learn 80 free skills across 10 categories on DoorSkill."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://www.doorskill.com/pages/explore.html"/>
 <meta property="og:site_name" content="DoorSkill"/>
@@ -18,12 +18,12 @@
 <meta property="og:image:height" content="630"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:image" content="https://www.doorskill.com/assets/og-preview.png"/>
-<meta name="twitter:title" content="Explore 150+ Free Skills &amp; Online Courses — DoorSkill"/>
-<meta name="twitter:description" content="Search and filter hundreds of free skills across coding, design, business, languages, and practical trades. Start learning on DoorSkill at zero cost."/>
+<meta name="twitter:title" content="Explore 80 Free Skills & Online Courses — DoorSkill"/>
+<meta name="twitter:description" content="Discover and learn 80 free skills across 10 categories on DoorSkill."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
-<script type="application/ld+json" data-seo="breadcrumb">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.doorskill.com/"},{"@type":"ListItem","position":2,"name":"Explore 150+ Free Skills & Online Courses","item":"https://www.doorskill.com/pages/explore.html"}]}</script>
+<script type="application/ld+json" data-seo="breadcrumb">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.doorskill.com/"},{"@type":"ListItem","position":2,"name":"Explore 80 Free Skills & Online Courses","item":"https://www.doorskill.com/pages/explore.html"}]}</script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"/>
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"/>
@@ -35,6 +35,7 @@
 .search-bar-lg{max-width:640px;margin:0 auto;display:flex;background:#fff;border:2px solid var(--border);border-radius:16px;padding:6px;box-shadow:var(--shadow);transition:border-color .2s;}
 .search-bar-lg:focus-within{border-color:var(--rose);}
 .search-bar-lg input{flex:1;border:none;outline:none;padding:12px 16px;font-size:15px;font-family:inherit;color:var(--dark);background:transparent;}
+.search-bar-lg input::placeholder{color:var(--muted);}
 .filter-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:24px;}
 .fpill{padding:8px 18px;border-radius:999px;border:1.5px solid var(--border);background:#fff;color:var(--mid);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit;}
 .fpill:hover{border-color:var(--rose-md);color:var(--rose);}
@@ -46,13 +47,24 @@
 .skill-title{font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;}
 .skill-desc{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:16px;}
 .skill-foot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);}
+.stats-strip{display:flex;gap:0;justify-content:center;background:rgba(255,255,255,.75);backdrop-filter:blur(12px);border:1.5px solid var(--border);border-radius:20px;padding:22px 40px;max-width:700px;width:100%;position:relative;z-index:1;margin-top:40px;}
+.stat{text-align:center;flex:1;position:relative;}
+.stat:not(:last-child)::after{content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);width:1px;height:40px;background:var(--border);}
+.stat-num{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--rose);line-height:1;}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:4px;}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-state .empty-icon{font-size:56px;margin-bottom:16px;}
+.empty-state h3{font-size:18px;font-weight:700;color:var(--dark);margin-bottom:8px;}
+.empty-state p{font-size:14px;max-width:320px;margin:0 auto 24px;}
+@media(max-width:900px){.stats-strip{flex-direction:column;padding:20px;}.stat:not(:last-child)::after{display:none;}.stat{margin-bottom:12px;}}
+@media(max-width:600px){.search-bar-lg{flex-direction:column;align-items:stretch;padding:12px;border-radius:16px;}.search-bar-lg input{padding:10px 8px;text-align:center;font-size:16px;}}
 </style>
 </head>
 <body>
 <div id="navMount"></div>
 
 <section class="explore-hero">
-  <div class="section-tag">🌍 100% Free Global Learning</div>
+  <div class="section-tag">🌍 80 Free Skills — 100% Free Global Learning</div>
   <h1>Explore All Skills</h1>
   <p>Search any skill, filter by category, and start learning immediately at zero cost.</p>
   <div class="search-bar-lg">
@@ -62,9 +74,19 @@
   <div class="filter-pills" id="catPills"></div>
 </section>
 
+<!-- Live Stats -->
+<section class="ds-section" style="padding:60px 5%;">
+  <div class="stats-strip">
+    <div class="stat"><div class="stat-num" id="stat-skills">80</div><div class="stat-lbl">Skills</div></div>
+    <div class="stat"><div class="stat-num" id="stat-courses">173</div><div class="stat-lbl">Courses</div></div>
+    <div class="stat"><div class="stat-num" id="stat-lessons">1998</div><div class="stat-lbl">Lessons</div></div>
+    <div class="stat"><div class="stat-num" id="stat-categories">10</div><div class="stat-lbl">Categories</div></div>
+  </div>
+</section>
+
 <section class="ds-section">
   <div class="container">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
       <div style="font-size:14px;color:var(--mid);font-weight:600;" id="resultsCount">Loading skills...</div>
       <a href="categories.html" class="btn btn-outline btn-sm">Browse by Category →</a>
     </div>
@@ -82,94 +104,77 @@ initNavScroll();
 initMobileMenu();
 </script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { EXTRACTED_SKILLS } from '../assets/data/extracted-content.js';
 
-const app = initializeApp(DS_FIREBASE_CONFIG);
-const db  = getFirestore(app);
-
-const params = new URLSearchParams(window.location.search);
-let activeCat = params.get('cat') || 'all';
-const initQ = params.get('q') || '';
-if (initQ) document.getElementById('skillSearch').value = initQ;
-
-let allCategories = DS_CATEGORIES.map(c => ({ ...c }));
 let allSkills = [];
+let activeCat = 'all';
 
-// Seed from DS_CATEGORIES
-function buildDefaultSkills() {
-  const list = [];
-  DS_CATEGORIES.forEach(cat => {
-    cat.skills.forEach(name => {
-      list.push({
-        id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-        name,
-        categoryId: cat.id,
-        categoryName: cat.name,
-        icon: cat.icon,
-        color: cat.color,
-        description: `Learn ${name} with free courses, practical exercises, daily tests, and community support.`,
-        courseCount: 0,
-        enrolledCount: 0
-      });
-    });
+// Build categories from skills
+function buildCategories(skills) {
+  const cats = {};
+  skills.forEach(s => {
+    if (!cats[s.categoryId]) {
+      cats[s.categoryId] = { id: s.categoryId, name: s.categoryName, icon: s.icon, color: '#FFF0F5', skills: [] };
+    }
+    cats[s.categoryId].skills.push(s);
   });
-  return list;
+  return Object.values(cats);
 }
 
+let allCategories = [];
+
 async function initExplore() {
-  allSkills = buildDefaultSkills();
-  renderPills();
-  window.applyFilters();
   try {
-    // Load dynamic categories added via admin
-    const catSnap = await getDocs(collection(db, 'categories'));
-    catSnap.forEach(d => {
-      const cd = d.data();
-      const idx = allCategories.findIndex(c => c.id === d.id || c.name.toLowerCase() === (cd.name || '').toLowerCase());
-      if (idx === -1 && cd.name) {
-        allCategories.push({ id: d.id, name: cd.name, icon: cd.icon || '📚', color: '#FFF0F5', skills: [] });
-      }
-    });
+    allSkills = EXTRACTED_SKILLS.map(s => ({
+      id: s.id,
+      name: s.name,
+      categoryId: s.categoryId,
+      categoryName: s.categoryName,
+      icon: s.icon || '📚',
+      color: '#FFF0F5',
+      description: s.description || `Learn ${s.name} with free courses, practical exercises, and real-world projects.`,
+      courseCount: s.courseCount || 0,
+      enrolledCount: 0,
+      repoType: s.repoType || 'curated'
+    }));
 
-    // Load dynamic skills added via admin
-    const skillSnap = await getDocs(collection(db, 'skills'));
-    skillSnap.forEach(d => {
-      const sd = d.data();
-      const cat = allCategories.find(c => c.id === sd.categoryId || c.name === sd.categoryId) || allCategories[0];
-      const existing = allSkills.findIndex(s => s.id === d.id || s.name.toLowerCase() === (sd.name || '').toLowerCase());
-      const entry = {
-        id: d.id,
-        name: sd.name || d.id,
-        categoryId: sd.categoryId || cat.id,
-        categoryName: cat.name,
-        icon: sd.icon || cat.icon || '📚',
-        color: cat.color || '#FFF0F5',
-        description: sd.description || `Master ${sd.name} through free lessons, practical projects, and daily tests.`,
-        courseCount: sd.courseCount || 0,
-        enrolledCount: sd.enrolledCount || 0
-      };
-      if (existing >= 0) allSkills[existing] = { ...allSkills[existing], ...entry };
-      else allSkills.push(entry);
-    });
-
-    // Count published courses per skill
-    const cSnap = await getDocs(collection(db, 'courses'));
-    cSnap.forEach(d => {
-      const cd = d.data();
-      if (cd.status !== 'published') return;
-      const target = allSkills.find(s => s.id === cd.skillId || s.name.toLowerCase() === (cd.skillName || '').toLowerCase());
-      if (target) {
-        target.courseCount = (target.courseCount || 0) + 1;
-        target.enrolledCount = (target.enrolledCount || 0) + (cd.enrolledCount || 0);
-      }
-    });
+    allCategories = buildCategories(allSkills);
+    renderPills();
+    window.applyFilters();
   } catch (e) {
-    console.log('Using default catalog', e);
+    console.log('Using fallback catalog', e);
+    const defaultCats = [
+      { id: 'ai-engineering', name: 'AI & AI Engineering', icon: '🤖', color: '#EFF6FF', skills: [] },
+      { id: 'web-development', name: 'Web Development', icon: '🌐', color: '#EEF2FF', skills: [] },
+      { id: 'python-programming', name: 'Python Programming', icon: '🐍', color: '#F0FDF4', skills: [] },
+      { id: 'graphic-design', name: 'Graphic Design', icon: '🎨', color: '#FDF4FF', skills: [] },
+      { id: 'ui-ux-design', name: 'UI/UX Design', icon: '📐', color: '#FFF0F5', skills: [] },
+      { id: 'digital-marketing', name: 'Digital Marketing', icon: '📣', color: '#FFFBEB', skills: [] },
+      { id: 'freelancing', name: 'Freelancing & Online Earning', icon: '💼', color: '#ECFEFF', skills: [] },
+      { id: 'video-editing', name: 'Video Editing', icon: '🎬', color: '#FFF7ED', skills: [] },
+      { id: 'business-entrepreneurship', name: 'Business & Entrepreneurship', icon: '🚀', color: '#FEF2F2', skills: [] },
+      { id: 'english-communication', name: 'English & Communication', icon: '🗣️', color: '#F0FDFA', skills: [] }
+    ];
+    DS_CATEGORIES.forEach(cat => {
+      cat.skills.forEach(name => {
+        allSkills.push({
+          id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          name,
+          categoryId: cat.id,
+          categoryName: cat.name,
+          icon: cat.icon,
+          color: cat.color,
+          description: `Learn ${name} with free courses, practical exercises, and real-world projects.`,
+          courseCount: 0,
+          enrolledCount: 0,
+          repoType: 'curated'
+        });
+      });
+    });
+    allCategories = defaultCats;
+    renderPills();
+    window.applyFilters();
   }
-
-  renderPills();
-  window.applyFilters();
 }
 
 function renderPills() {
@@ -222,7 +227,8 @@ window.applyFilters = function() {
         </div>
         <a href="skill.html?id=${encodeURIComponent(s.id)}&name=${encodeURIComponent(s.name)}" class="btn btn-outline btn-sm btn-full" style="margin-top:12px;">Start Learning →</a>
       </div>
-    </div>`).join('');
+    </div>
+  `).join('');
 };
 
 initExplore();

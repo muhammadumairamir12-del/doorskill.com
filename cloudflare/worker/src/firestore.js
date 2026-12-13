@@ -76,7 +76,6 @@ export class ArrayUnionSentinel { constructor(elements) { this.elements = elemen
 export const serverTimestamp = () => new ServerTimestampSentinel();
 export const increment = (n) => new IncrementSentinel(n);
 export const arrayUnion = (...els) => new ArrayUnionSentinel(els);
-export { getServiceAccountAccessToken };
 
 export function toFirestoreValue(val) {
   if (val === null || val === undefined) return { nullValue: null };
