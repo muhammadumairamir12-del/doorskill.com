@@ -308,9 +308,9 @@ function getFooterHTML(basePath = '') {
         <li><a href="${basePath}pages/how-it-works.html">How It Works</a></li>
         <li><a href="${basePath}auth/teacher-apply.html">Become a Teacher</a></li>
         <li><a href="${basePath}pages/about.html">About Us</a></li>
+        <li><a href="${basePath}pages/contact.html">Contact Us</a></li>
         <li><a href="${basePath}pages/privacy.html">Privacy Policy</a></li>
         <li><a href="${basePath}pages/terms.html">Terms & Conditions</a></li>
-        <li><a href="mailto:hello@doorskill.com">Contact Us</a></li>
       </ul>
     </div>
   </div>
@@ -423,5 +423,16 @@ document.addEventListener('DOMContentLoaded', () => {
     navigator.serviceWorker.register(swPath)
       .then(reg => console.log('[DoorSkill SW] Registered:', reg.scope))
       .catch(err => console.warn('[DoorSkill SW] Registration failed:', err));
+  }
+
+  /* ══ ZEEYA AI STUDENT WIDGET ══ */
+  if (!/\/(admin|admin-login|auth\/)/i.test(location.pathname) && localStorage.getItem('ds_role') === 'student') {
+    const zeeyaSrc = getBasePath() + 'assets/zeeya-widget.js';
+    if (!document.querySelector('script[src*="zeeya-widget.js"]')) {
+      const s = document.createElement('script');
+      s.src = zeeyaSrc;
+      s.defer = true;
+      document.body.appendChild(s);
+    }
   }
 });

@@ -12,15 +12,14 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 
 function getWorkerBaseUrl() {
-  if (typeof DS_WORKER_URL !== 'undefined' && DS_WORKER_URL) return DS_WORKER_URL.replace(/\/+$/, '');
-  if (typeof window !== 'undefined' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
-    return 'http://127.0.0.1:8787';
+  if (typeof DS_WORKER_URL !== 'undefined' && DS_WORKER_URL && !DS_WORKER_URL.includes('YOUR_CLOUDFLARE_SUBDOMAIN')) {
+    return DS_WORKER_URL.replace(/\/+$/, '');
   }
   return '';
 }
 
 /**
- * Call a trusted DoorSkill Cloudflare Worker endpoint with the user's verified Firebase ID Token.
+ * Call a trusted DoorSkill backend endpoint (/api/<name> on Vercel or DS_WORKER_URL) with Firebase ID Token.
  */
 export async function callFn(name, data = {}) {
   const user = auth.currentUser;
@@ -28,9 +27,6 @@ export async function callFn(name, data = {}) {
     throw new Error('Please sign in first.');
   }
   const baseUrl = getWorkerBaseUrl();
-  if (!baseUrl || baseUrl.includes('YOUR_CLOUDFLARE_SUBDOMAIN')) {
-    throw new Error('Cloudflare Worker URL is not configured yet.');
-  }
   const idToken = await user.getIdToken();
   const res = await fetch(`${baseUrl}/api/${name}`, {
     method: 'POST',

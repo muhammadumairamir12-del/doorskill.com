@@ -6,7 +6,7 @@
 
    To point a deployment at another Firebase project, set
    `window.__DS_FIREBASE_CONFIG__` before this file runs, or add meta tags:
-     <meta name="firebase-api-key" content="...">
+     <meta name="BJv5j1G9lm9vqtxE4YJi-6tQdfbhLMm3sFku0IiQbbW5ZvFOqeoS9Gy5s_iqeFzLa7YKhF4JhkmgWDFsYg5Q_jg" content="...">
      <meta name="firebase-auth-domain" content="...">
      <meta name="firebase-project-id" content="...">
      <meta name="firebase-storage-bucket" content="...">

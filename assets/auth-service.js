@@ -16,6 +16,7 @@ import {
   signInWithRedirect,
   getRedirectResult,
   sendPasswordResetEmail,
+  sendEmailVerification,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import {
@@ -196,6 +197,9 @@ export async function registerWithEmail(fullName, email, password) {
   const cred = await createUserWithEmailAndPassword(auth, String(email).trim(), password);
   try {
     await updateProfile(cred.user, { displayName: String(fullName).trim() });
+  } catch {}
+  try {
+    await sendEmailVerification(cred.user);
   } catch {}
   return finalizeAuth(cred.user, { fullName });
 }
