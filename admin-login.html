@@ -123,18 +123,14 @@ window.doAdminLogin = async function() {
     const cred = await signInWithEmailAndPassword(auth, email, pass);
     const uid = cred.user.uid;
 
-    // Check if user is actually an admin
+    // Check Firebase Auth custom claim { admin: true } OR admins/{uid}
     let isAdmin = false;
-    
-    // Check admins collection OR users/{uid}.role === 'admin'
-    const adminSnap = await getDoc(doc(db,'admins',uid));
-    if(adminSnap.exists()) {
+    const tokenRes = await cred.user.getIdTokenResult(true);
+    if (tokenRes?.claims?.admin === true) {
       isAdmin = true;
     } else {
-      const userSnap = await getDoc(doc(db,'users',uid));
-      if(userSnap.exists() && userSnap.data().role === 'admin') {
-        isAdmin = true;
-      }
+      const adminSnap = await getDoc(doc(db, 'admins', uid));
+      if (adminSnap.exists()) isAdmin = true;
     }
 
     if(isAdmin) {

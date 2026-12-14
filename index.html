@@ -225,10 +225,10 @@
 
     <!-- Stats Strip -->
     <div class="stats-strip">
-      <div class="stat"><div class="stat-num" id="stat-courses">500+</div><div class="stat-lbl">Free Courses</div></div>
-      <div class="stat"><div class="stat-num" id="stat-students">10K+</div><div class="stat-lbl">Students Enrolled</div></div>
-      <div class="stat"><div class="stat-num" id="stat-teachers">200+</div><div class="stat-lbl">Expert Teachers</div></div>
-      <div class="stat"><div class="stat-num" id="stat-skills">150+</div><div class="stat-lbl">Skills Available</div></div>
+      <div class="stat"><div class="stat-num" id="stat-courses">0</div><div class="stat-lbl">Published Courses</div></div>
+      <div class="stat"><div class="stat-num" id="stat-students">0</div><div class="stat-lbl">Registered Learners</div></div>
+      <div class="stat"><div class="stat-num" id="stat-teachers">0</div><div class="stat-lbl">Approved Teachers</div></div>
+      <div class="stat"><div class="stat-num" id="stat-skills">10</div><div class="stat-lbl">Core Skill Tracks</div></div>
     </div>
   </div>
 </section>
@@ -239,7 +239,7 @@
     <div>
       <div class="section-tag">All Categories</div>
       <h2 class="section-title">Learn Any Skill,<br/>Completely Free</h2>
-      <p class="section-sub">6 categories, 150+ skills, thousands of free courses — and growing every day.</p>
+      <p class="section-sub">10 structured skill tracks across Beginner, Intermediate, and Advanced levels — 100% free.</p>
     </div>
     <a href="pages/categories.html" class="btn btn-outline">View All Categories →</a>
   </div>
@@ -256,7 +256,7 @@
     <p class="section-sub" style="margin:10px auto 0;">Start learning in minutes. No fees, no limits, no excuses.</p>
   </div>
   <div class="steps-grid">
-    <div class="step-card"><div class="step-num">01</div><div class="step-icon">🔍</div><div class="step-title">Explore Skills</div><div class="step-desc">Browse 150+ skills across 6 categories. Use search or filter by category to find what you want to learn.</div></div>
+    <div class="step-card"><div class="step-num">01</div><div class="step-icon">🔍</div><div class="step-title">Explore Skills</div><div class="step-desc">Browse 10 core skill tracks. Use search or filter by level to find what you want to learn.</div></div>
     <div class="step-card"><div class="step-num">02</div><div class="step-icon">📚</div><div class="step-title">Enroll Free</div><div class="step-desc">Join any course. No fees, no credit card, no limits. Create your free account and start instantly.</div></div>
     <div class="step-card"><div class="step-num">03</div><div class="step-icon">🎓</div><div class="step-title">Learn & Practice</div><div class="step-desc">Watch videos, read lessons, do exercises, attempt daily tests and join live classes with expert teachers.</div></div>
     <div class="step-card"><div class="step-num">04</div><div class="step-icon">🏆</div><div class="step-title">Earn & Achieve</div><div class="step-desc">Complete courses, ace tests, climb the leaderboard and earn verified certificates and achievement badges.</div></div>
@@ -277,10 +277,17 @@
     <a href="pages/explore.html" class="btn btn-outline">Explore All Skills →</a>
   </div>
   <div class="grid-auto" id="coursesGrid">
-    <div style="text-align:center;grid-column:1/-1;padding:40px;color:var(--muted);">
-      <div class="spin"></div>
-      Loading courses...
-    </div>
+    <!-- BUILD:COURSES_START -->
+<div style="grid-column:1/-1;background:#fff;border:1.5px solid var(--border);border-radius:var(--r-lg);padding:40px 24px;text-align:center;">
+        <div style="font-size:40px;margin-bottom:10px;">📚</div>
+        <h3 style="font-size:18px;font-weight:800;color:var(--dark);margin-bottom:8px;">Courses Are Being Reviewed</h3>
+        <p style="font-size:14px;color:var(--mid);max-width:480px;margin:0 auto 18px;">Published courses will appear here automatically after review. Explore our 10 skill tracks or apply to teach free.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="pages/explore.html" class="btn btn-outline btn-sm">Explore Skill Tracks</a>
+          <a href="auth/teacher-apply.html" class="btn btn-fill btn-sm">Apply to Teach →</a>
+        </div>
+      </div>
+<!-- BUILD:COURSES_END -->
   </div>
 </section>
 
@@ -425,6 +432,7 @@
         <li><a href="pages/how-it-works.html">How It Works</a></li>
         <li><a href="auth/teacher-apply.html">Become a Teacher</a></li>
         <li><a href="pages/about.html">About Us</a></li>
+        <li><a href="pages/contact.html">Contact Us</a></li>
         <li><a href="pages/privacy.html">Privacy Policy</a></li>
         <li><a href="pages/terms.html">Terms & Conditions</a></li>
       </ul>
@@ -454,6 +462,9 @@ async function loadStats(){
       getDocs(query(collection(db,'teachers'), where('status','==','approved'))),
       getDocs(collection(db,'certificates')),
     ]);
+    document.getElementById('stat-courses').textContent = coursesSnap.size.toLocaleString();
+    document.getElementById('stat-students').textContent = studentsSnap.size.toLocaleString();
+    document.getElementById('stat-teachers').textContent = teachersSnap.size.toLocaleString();
     document.getElementById('ps-courses').textContent = coursesSnap.size.toLocaleString();
     document.getElementById('ps-students').textContent = studentsSnap.size.toLocaleString();
     document.getElementById('ps-teachers').textContent = teachersSnap.size.toLocaleString();

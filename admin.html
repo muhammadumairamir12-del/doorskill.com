@@ -4,7 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>DoorSkill — Admin Dashboard</title>
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow">
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" defer></script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png"/>
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
@@ -93,6 +94,7 @@ body{background:#F9F0F3;color:var(--dark);display:flex;min-height:100vh;}
     <button class="sb-item" onclick="openPage('adm-community', this)"><span>💬</span> Community & Reports <span class="sb-badge" id="sbFlaggedPosts" style="display:none;">0</span></button>
     <button class="sb-item" onclick="openPage('adm-notifications', this)"><span>🔔</span> Notifications</button>
     <button class="sb-item" onclick="openPage('adm-settings', this)"><span>⚙️</span> Platform Settings</button>
+    <button class="sb-item" onclick="openPage('adm-zeeya', this)"><span>✨</span> Zeeya AI Settings</button>
   </nav>
   <div class="sb-bottom">
     <button class="sb-item" onclick="window.location.href='index.html'"><span>🌐</span> View Public Site</button>
@@ -191,8 +193,9 @@ body{background:#F9F0F3;color:var(--dark);display:flex;min-height:100vh;}
         <h2 class="adm-title">📦 Content Library &amp; Skills CMS</h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-outline btn-sm" onclick="openCmsCourseModal()">+ Create Course</button>
-          <button class="btn btn-fill btn-sm" id="importLibBtn" onclick="runLibraryImport()">⬇️ Import 60 Courses (Legacy)</button>
-          <button class="btn btn-fill btn-sm" id="import80Btn" onclick="runSkills80Import()">⬇️ Import 80 Skills &amp; 240 Courses</button>
+          <button class="btn btn-outline btn-sm" onclick="openBulkImportModal()">📥 Bulk Import (.md / .json)</button>
+          <button class="btn btn-fill btn-sm" id="importLibBtn" onclick="runLibraryImport()">⬇️ Import 60 Courses</button>
+          <button class="btn btn-green btn-sm" id="publishSiteBtn" onclick="triggerVercelDeploy()">🚀 Publish Site</button>
         </div>
       </div>
       <div class="card p-20 mb-20" id="libSummaryCard">
@@ -324,6 +327,64 @@ body{background:#F9F0F3;color:var(--dark);display:flex;min-height:100vh;}
         <div class="form-group"><label class="form-label">Supporting Tagline</label><input type="text" id="set-sub" class="form-input" value="Learn. Practice. Teach. Achieve."/></div>
         <div class="form-group"><label class="form-label">Support Email</label><input type="email" id="set-email" class="form-input" value="hello@doorskill.com"/></div>
         <button class="btn btn-fill" onclick="savePlatformSettings()">Save Settings</button>
+      </div>
+    </div>
+
+    <!-- 13b. ZEEYA AI SETTINGS & USAGE -->
+    <div class="adm-page" id="adm-zeeya">
+      <div class="adm-head"><h1>✨ Zeeya AI Assistant — Settings &amp; Usage</h1></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start;">
+        <div class="card p-24">
+          <div class="msg-box" id="admZeeyaMsg"></div>
+          <p style="font-size:12px;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;padding:10px 12px;border-radius:8px;margin-bottom:14px;">
+            Security Note: Provider API keys (<code>GEMINI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code>) live <strong>only</strong> in Vercel Environment Variables. Never paste API keys here.
+          </p>
+          <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+            <input type="checkbox" id="zy-enabled" checked style="width:18px;height:18px;"/>
+            <label for="zy-enabled" class="form-label" style="margin:0;">Enable Zeeya for Students</label>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Provider</label>
+              <select id="zy-provider" class="form-select">
+                <option value="gemini">Google Gemini</option>
+                <option value="claude">Anthropic Claude</option>
+                <option value="openai">OpenAI</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Model Name</label>
+              <input type="text" id="zy-model" class="form-input" value="gemini-2.5-flash"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Temperature (0–1)</label>
+              <input type="number" id="zy-temp" class="form-input" step="0.1" min="0" max="1" value="0.4"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Max Tokens</label>
+              <input type="number" id="zy-tokens" class="form-input" min="64" max="1500" value="500"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Daily User Message Limit</label>
+              <input type="number" id="zy-daily-limit" class="form-input" min="1" max="500" value="25"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Global Daily Token Budget</label>
+              <input type="number" id="zy-budget-cap" class="form-input" min="1000" step="1000" value="250000"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">System Instructions</label>
+            <textarea id="zy-instructions" class="form-textarea" rows="4">You are Zeeya, the friendly AI learning assistant for DoorSkill (a 100% free global learning platform). Reply in the student's language (English, Urdu, or Roman Urdu). Keep answers short, practical, and encouraging.</textarea>
+          </div>
+          <button class="btn btn-fill" onclick="saveZeeyaSettings()">Save Zeeya Settings</button>
+        </div>
+
+        <div class="card p-24">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:14px;">📊 Zeeya Usage &amp; Feedback</h3>
+          <div id="zeeyaUsageStats" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;"></div>
+          <div id="zeeyaUsageTable" style="font-size:13px;overflow-x:auto;">Loading usage...</div>
+        </div>
       </div>
     </div>
 
@@ -481,7 +542,8 @@ import { auth, db, callFn } from "./assets/services/firebase-client.js";
 import { DEFAULT_TEACHER_ACADEMY } from "./assets/services/training-service.js";
 import { DEFAULT_RULES as DEFAULT_SCORING_RULES } from "./assets/services/scoring-service.js";
 import { LIBRARY_SKILLS, LIBRARY_COURSES, LIBRARY_SOURCES, getLibraryStats } from "./assets/data/doorskill-library.js";
-import { importLibraryToFirestore, setCourseLibraryStatus, importSkills80ToFirestore } from "./assets/services/library-service.js";
+import { importLibraryToFirestore, setCourseLibraryStatus } from "./assets/services/library-service.js";
+import { parseMarkdownLesson, validateJsonLessons, slugify, estimateReadingTime } from "./assets/services/cms-import.js";
 import { getSkills80Stats } from "./assets/data/skills-80.js";
 import { sendBroadcastNotification } from "./assets/services/notification-service.js";
 
@@ -500,9 +562,10 @@ onAuthStateChanged(auth, async user => {
   }
   showLoad('Verifying Admin Access...', 'Loading DoorSkill console');
   try {
-    const admSnap = await getDoc(doc(db, 'admins', user.uid));
-    const usrSnap = await getDoc(doc(db, 'users', user.uid));
-    const isAdmin = admSnap.exists() || (usrSnap.exists() && usrSnap.data().role === 'admin');
+    const tokenRes = await user.getIdTokenResult(true);
+    const hasClaim = tokenRes?.claims?.admin === true;
+    const admSnap = hasClaim ? null : await getDoc(doc(db, 'admins', user.uid));
+    const isAdmin = hasClaim || (admSnap && admSnap.exists());
     if (!isAdmin) {
       await signOut(auth);
       window.location.href = 'admin-login.html';
@@ -535,6 +598,7 @@ window.refreshAllData = async function() {
   state = { students, teachers, courses, lessons, liveClasses, categories, skills, tests, bankTests, assignments, submissions, leaderboard, certificates, community, competitions, trainingPrograms, suspicious };
 
   // Overview stats
+  loadZeeyaAdmin();
   const pendT = teachers.filter(t => t.status === 'pending');
   const apprT = teachers.filter(t => t.status === 'approved' || t.status === 'active');
   const pendC = courses.filter(c => c.status === 'pending');
@@ -1304,15 +1368,25 @@ window.openCmsCourseModal = function(courseId = '') {
   const existing = state.courses.find(c => c.id === courseId) || {};
   document.getElementById('cmsModalTitle').textContent = courseId ? 'Edit Course' : 'Create New Course';
   document.getElementById('cmsModalBody').innerHTML = `
-    <div class="form-group"><label class="form-label">Course Title *</label><input id="cms-c-title" class="form-input" value="${escapeHTML(existing.title || '')}"/></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+      <div class="form-group"><label class="form-label">Course Title *</label><input id="cms-c-title" class="form-input" value="${escapeHTML(existing.title || '')}"/></div>
+      <div class="form-group"><label class="form-label">Slug</label><input id="cms-c-slug" class="form-input" value="${escapeHTML(existing.slug || '')}" placeholder="auto-from-title"/></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
       <div class="form-group"><label class="form-label">Skill *</label><select id="cms-c-skill" class="form-select">${LIBRARY_SKILLS.map(s => `<option value="${s.id}" ${existing.skillId === s.id ? 'selected' : ''}>${escapeHTML(s.name)}</option>`).join('')}</select></div>
       <div class="form-group"><label class="form-label">Level *</label><select id="cms-c-level" class="form-select">${['Beginner','Intermediate','Advanced'].map(l => `<option value="${l}" ${(existing.level || existing.difficulty) === l ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Language</label><input id="cms-c-lang" class="form-input" value="${escapeHTML(existing.language || 'English')}"/></div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+      <div class="form-group"><label class="form-label">Thumbnail (Emoji/URL)</label><input id="cms-c-thumb" class="form-input" value="${escapeHTML(existing.thumbnail || '📚')}"/></div>
       <div class="form-group"><label class="form-label">Order</label><input type="number" id="cms-c-order" class="form-input" value="${existing.order || 1}"/></div>
       <div class="form-group"><label class="form-label">Status</label><select id="cms-c-status" class="form-select"><option value="draft" ${existing.status === 'draft' ? 'selected' : ''}>draft</option><option value="published" ${existing.status === 'published' ? 'selected' : ''}>published</option></select></div>
     </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group"><label class="form-label">Source Repo URL</label><input id="cms-c-srcurl" class="form-input" value="${escapeHTML(existing.sourceUrl || '')}" placeholder="https://github.com/..."/></div>
+      <div class="form-group"><label class="form-label">License</label><input id="cms-c-lic" class="form-input" value="${escapeHTML(existing.license || 'MIT')}"/></div>
+    </div>
+    <div class="form-group"><label class="form-label">Attribution Text</label><input id="cms-c-attr" class="form-input" value="${escapeHTML(existing.sourceAttribution || '')}" placeholder="Original source attribution..."/></div>
     <div class="form-group"><label class="form-label">Description *</label><textarea id="cms-c-desc" class="form-textarea" rows="3">${escapeHTML(existing.description || '')}</textarea></div>
     <button class="btn btn-fill btn-full" onclick="saveCmsCourse('${courseId}')">Save Course →</button>`;
   document.getElementById('cmsModal').classList.add('open');
@@ -1320,17 +1394,24 @@ window.openCmsCourseModal = function(courseId = '') {
 
 window.saveCmsCourse = async function(courseId) {
   const title = document.getElementById('cms-c-title').value.trim();
+  const slug = slugify(document.getElementById('cms-c-slug').value.trim() || title);
   const skillId = document.getElementById('cms-c-skill').value;
   const level = document.getElementById('cms-c-level').value;
+  const language = document.getElementById('cms-c-lang').value.trim() || 'English';
+  const thumbnail = document.getElementById('cms-c-thumb').value.trim() || '📚';
   const order = parseInt(document.getElementById('cms-c-order').value, 10) || 1;
   const status = document.getElementById('cms-c-status').value;
+  const sourceUrl = document.getElementById('cms-c-srcurl').value.trim();
+  const license = document.getElementById('cms-c-lic').value.trim() || 'Open License';
+  const sourceAttribution = document.getElementById('cms-c-attr').value.trim();
   const description = document.getElementById('cms-c-desc').value.trim();
   if (!title || !description) return showToast('Title and description required.', 'warning');
   const skill = LIBRARY_SKILLS.find(s => s.id === skillId) || LIBRARY_SKILLS[0];
-  const id = courseId || `${skillId}-${Date.now()}`;
+  const id = courseId || slug;
   await setDoc(doc(db, 'courses', id), {
-    id, title, skillId, skillName: skill.name, skillCategory: skill.name, categoryId: skill.categoryId,
-    level, difficulty: level, order, status, description, teacherId: 'doorskill-editorial', teacherName: 'DoorSkill Curriculum Team',
+    id, slug, title, skillId, skillName: skill.name, skillCategory: skill.name, categoryId: skill.categoryId,
+    level, difficulty: level, language, thumbnail, order, status, sourceUrl, license, sourceAttribution,
+    description, teacherId: 'doorskill-editorial', teacherName: 'DoorSkill Curriculum Team',
     updatedAt: serverTimestamp()
   }, { merge: true });
   document.getElementById('cmsModal').classList.remove('open');
@@ -1350,54 +1431,186 @@ window.openCmsLessonsModal = function(courseId) {
   document.getElementById('cmsModalTitle').textContent = `Manage Lessons (${lessons.length})`;
   document.getElementById('cmsModalBody').innerHTML = `
     <div style="margin-bottom:16px;display:grid;gap:8px;">
-      ${lessons.map(l => `<div style="padding:10px;border:1px solid var(--border);border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div><strong>${l.order || 1}. ${escapeHTML(l.title)}</strong> <span class="badge">${escapeHTML(l.type || 'article')}</span> <span class="badge">${escapeHTML(l.status || 'draft')}</span></div>
-        <button class="btn btn-outline btn-sm" onclick="openEditLessonForm('${courseId}','${l.id}')">Edit</button>
+      ${lessons.map((l, idx) => `<div style="padding:10px;border:1px solid var(--border);border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div><strong>${l.order || idx + 1}. ${escapeHTML(l.title)}</strong> <span class="badge">${escapeHTML(l.type || 'article')}</span> <span class="badge">${escapeHTML(l.status || 'draft')}</span></div>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-ghost btn-sm" onclick="moveCmsLesson('${courseId}','${l.id}',-1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+          <button class="btn btn-ghost btn-sm" onclick="moveCmsLesson('${courseId}','${l.id}',1)" ${idx === lessons.length - 1 ? 'disabled' : ''}>↓</button>
+          <button class="btn btn-outline btn-sm" onclick="openEditLessonForm('${courseId}','${l.id}')">Edit</button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--red);" onclick="deleteCmsLesson('${courseId}','${l.id}')">🗑️</button>
+        </div>
       </div>`).join('') || '<p style="font-size:13px;color:var(--muted);">No lessons yet.</p>'}
     </div>
     <button class="btn btn-fill btn-sm" onclick="openEditLessonForm('${courseId}','')">+ Add New Lesson</button>`;
   document.getElementById('cmsModal').classList.add('open');
 };
 
+window.moveCmsLesson = async function(courseId, lessonId, dir) {
+  const lessons = state.lessons.filter(l => l.courseId === courseId).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const idx = lessons.findIndex(l => l.id === lessonId);
+  const swapIdx = idx + dir;
+  if (idx < 0 || swapIdx < 0 || swapIdx >= lessons.length) return;
+  const a = lessons[idx], b = lessons[swapIdx];
+  const orderA = a.order || idx + 1, orderB = b.order || swapIdx + 1;
+  await Promise.all([
+    updateDoc(doc(db, 'lessons', a.id), { order: orderB }),
+    updateDoc(doc(db, 'lessons', b.id), { order: orderA })
+  ]);
+  await window.refreshAllData();
+  openCmsLessonsModal(courseId);
+};
+
+window.deleteCmsLesson = async function(courseId, lessonId) {
+  if (!confirm('Delete this lesson?')) return;
+  await deleteDoc(doc(db, 'lessons', lessonId));
+  showToast('Lesson deleted.', 'info');
+  await window.refreshAllData();
+  openCmsLessonsModal(courseId);
+};
+
+window.updateLessonPreview = function() {
+  const raw = document.getElementById('cms-l-content')?.value || '';
+  const box = document.getElementById('cms-l-preview');
+  if (!box) return;
+  const esc = raw.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const html = esc
+    .replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, '<pre style="background:#1A0A14;color:#fff;padding:10px;border-radius:8px;overflow:auto;"><code>$2</code></pre>')
+    .replace(/^### (.+)$/gm, '<h4>$1</h4>')
+    .replace(/^## (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^# (.+)$/gm, '<h2>$1</h2>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br/>');
+  box.innerHTML = window.DOMPurify ? window.DOMPurify.sanitize(html) : html;
+};
+
 window.openEditLessonForm = function(courseId, lessonId) {
   const l = state.lessons.find(x => x.id === lessonId) || {};
   document.getElementById('cmsModalTitle').textContent = lessonId ? 'Edit Lesson' : 'Add New Lesson';
   document.getElementById('cmsModalBody').innerHTML = `
-    <div class="form-group"><label class="form-label">Lesson Title *</label><input id="cms-l-title" class="form-input" value="${escapeHTML(l.title || '')}"/></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+      <div class="form-group"><label class="form-label">Lesson Title *</label><input id="cms-l-title" class="form-input" value="${escapeHTML(l.title || '')}"/></div>
+      <div class="form-group"><label class="form-label">Slug</label><input id="cms-l-slug" class="form-input" value="${escapeHTML(l.slug || '')}" placeholder="auto-from-title"/></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;">
       <div class="form-group"><label class="form-label">Type</label><select id="cms-l-type" class="form-select">${['article','video','pdf','quiz'].map(t => `<option value="${t}" ${l.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       <div class="form-group"><label class="form-label">Order</label><input type="number" id="cms-l-order" class="form-input" value="${l.order || 1}"/></div>
+      <div class="form-group"><label class="form-label">Reading Time</label><input id="cms-l-rt" class="form-input" value="${escapeHTML(l.readingTime || '5 min read')}"/></div>
       <div class="form-group"><label class="form-label">Status</label><select id="cms-l-status" class="form-select"><option value="draft" ${l.status === 'draft' ? 'selected' : ''}>draft</option><option value="published" ${l.status === 'published' ? 'selected' : ''}>published</option></select></div>
     </div>
-    <div class="form-group"><label class="form-label">Module Title</label><input id="cms-l-mod" class="form-input" value="${escapeHTML(l.moduleTitle || '')}"/></div>
-    <div class="form-group"><label class="form-label">Video URL (optional)</label><input id="cms-l-vid" class="form-input" value="${escapeHTML(l.videoUrl || '')}" placeholder="https://www.youtube.com/watch?v=..."/></div>
-    <div class="form-group"><label class="form-label">Authorized PDF URL (optional)</label><input id="cms-l-pdf" class="form-input" value="${escapeHTML(l.pdfUrl || '')}"/></div>
-    <div class="form-group"><label class="form-label">Lesson Content (Markdown supported) *</label><textarea id="cms-l-content" class="form-textarea" rows="6">${escapeHTML(typeof l.content === 'string' ? l.content : '')}</textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group"><label class="form-label">Module Title</label><input id="cms-l-mod" class="form-input" value="${escapeHTML(l.moduleTitle || '')}"/></div>
+      <div class="form-group"><label class="form-label">Video URL (optional)</label><input id="cms-l-vid" class="form-input" value="${escapeHTML(l.videoUrl || '')}" placeholder="https://www.youtube.com/watch?v=..."/></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group"><label class="form-label">Source &amp; License</label><input id="cms-l-attr" class="form-input" value="${escapeHTML(l.sourceAttribution || '')}" placeholder="Repo + License"/></div>
+      <div class="form-group"><label class="form-label">Practice Exercise</label><input id="cms-l-ex" class="form-input" value="${escapeHTML(l.exercise || '')}" placeholder="Hands-on exercise..."/></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group"><label class="form-label">Markdown Content *</label><textarea id="cms-l-content" class="form-textarea" rows="8" oninput="updateLessonPreview()">${escapeHTML(typeof l.content === 'string' ? l.content : '')}</textarea></div>
+      <div class="form-group"><label class="form-label">Live Preview (Sanitized)</label><div id="cms-l-preview" style="border:1.5px solid var(--border);border-radius:12px;padding:12px;height:192px;overflow-y:auto;background:#fff;font-size:13px;"></div></div>
+    </div>
     <div style="display:flex;gap:8px;">
       <button class="btn btn-ghost" onclick="openCmsLessonsModal('${courseId}')">← Back</button>
       <button class="btn btn-fill" style="flex:1;" onclick="saveCmsLesson('${courseId}','${lessonId}')">Save Lesson →</button>
     </div>`;
+  updateLessonPreview();
 };
 
 window.saveCmsLesson = async function(courseId, lessonId) {
   const title = document.getElementById('cms-l-title').value.trim();
+  const slug = slugify(document.getElementById('cms-l-slug').value.trim() || title);
   const type = document.getElementById('cms-l-type').value;
   const order = parseInt(document.getElementById('cms-l-order').value, 10) || 1;
+  const readingTime = document.getElementById('cms-l-rt').value.trim() || estimateReadingTime(document.getElementById('cms-l-content').value);
   const status = document.getElementById('cms-l-status').value;
   const moduleTitle = document.getElementById('cms-l-mod').value.trim();
   const videoUrl = document.getElementById('cms-l-vid').value.trim();
-  const pdfUrl = document.getElementById('cms-l-pdf').value.trim();
+  const sourceAttribution = document.getElementById('cms-l-attr').value.trim();
+  const exercise = document.getElementById('cms-l-ex').value.trim();
   const content = document.getElementById('cms-l-content').value;
   if (!title) return showToast('Lesson title required.', 'warning');
-  const id = lessonId || `${courseId}-l-${Date.now()}`;
+  const id = lessonId || `${courseId}-${slug}`;
   await setDoc(doc(db, 'lessons', id), {
-    id, courseId, title, type, order, status, moduleTitle, videoUrl, pdfUrl,
-    content: type === 'video' ? (videoUrl || content) : (type === 'pdf' ? (pdfUrl || content) : content),
+    id, courseId, title, slug, type, order, readingTime, status, moduleTitle, videoUrl, sourceAttribution, exercise,
+    content: type === 'video' ? (videoUrl || content) : content,
     teacherId: 'doorskill-editorial', updatedAt: serverTimestamp()
   }, { merge: true });
   showToast('Lesson saved!', 'success');
   await window.refreshAllData();
   openCmsLessonsModal(courseId);
+};
+
+let pendingBulkLessons = [];
+window.openBulkImportModal = function() {
+  pendingBulkLessons = [];
+  const courseOpts = state.courses.map(c => `<option value="${c.id}">${escapeHTML(c.title)} (${escapeHTML(c.status || 'draft')})</option>`).join('');
+  document.getElementById('cmsModalTitle').textContent = '📥 Bulk Import Lessons (.md or .json)';
+  document.getElementById('cmsModalBody').innerHTML = `
+    <div class="form-group"><label class="form-label">Target Course *</label><select id="bulk-course-sel" class="form-select">${courseOpts || '<option value="">Create or import a course first</option>'}</select></div>
+    <div class="form-group"><label class="form-label">Select .md files or a .json bundle</label><input type="file" id="bulk-file-in" class="form-input" multiple accept=".md,.markdown,.json" onchange="previewBulkFiles(this.files)"/></div>
+    <div id="bulk-preview-box" style="max-height:220px;overflow-y:auto;font-size:13px;margin-bottom:14px;"></div>
+    <button class="btn btn-fill btn-full" id="bulk-save-btn" disabled onclick="commitBulkLessons()">Import Validated Lessons →</button>`;
+  document.getElementById('cmsModal').classList.add('open');
+};
+
+window.previewBulkFiles = async function(files) {
+  pendingBulkLessons = [];
+  const errors = [];
+  const list = Array.from(files || []);
+  for (let i = 0; i < list.length; i++) {
+    const f = list[i];
+    const txt = await f.text();
+    if (f.name.endsWith('.json')) {
+      const res = validateJsonLessons(txt);
+      pendingBulkLessons.push(...res.lessons);
+      errors.push(...res.errors);
+    } else {
+      const res = parseMarkdownLesson(f.name, txt, i + 1);
+      if (res.valid) pendingBulkLessons.push(res.lesson);
+      else errors.push(res.error);
+    }
+  }
+  const box = document.getElementById('bulk-preview-box');
+  box.innerHTML = `
+    ${errors.length ? `<div class="msg-box show msg-error" style="display:block;margin-bottom:10px;"><strong>Validation Errors (${errors.length}):</strong><br/>${errors.map(e => escapeHTML(e)).join('<br/>')}</div>` : ''}
+    ${pendingBulkLessons.length ? `<div class="msg-box show msg-success" style="display:block;"><strong>Ready to import (${pendingBulkLessons.length} lessons in draft):</strong><br/>${pendingBulkLessons.map(l => `${l.order}. ${escapeHTML(l.title)} (${escapeHTML(l.slug)})`).join('<br/>')}</div>` : ''}`;
+  document.getElementById('bulk-save-btn').disabled = pendingBulkLessons.length === 0;
+};
+
+window.commitBulkLessons = async function() {
+  const courseId = document.getElementById('bulk-course-sel').value;
+  if (!courseId || pendingBulkLessons.length === 0) return showToast('Select a course and valid files.', 'warning');
+  const btn = document.getElementById('bulk-save-btn');
+  btn.disabled = true;
+  btn.textContent = 'Importing...';
+  for (const l of pendingBulkLessons) {
+    const id = `${courseId}-${l.slug}`;
+    await setDoc(doc(db, 'lessons', id), {
+      ...l, id, courseId, teacherId: 'doorskill-editorial', updatedAt: serverTimestamp()
+    }, { merge: true });
+  }
+  await updateDoc(doc(db, 'courses', courseId), { lessonCount: pendingBulkLessons.length, updatedAt: serverTimestamp() }).catch(() => {});
+  document.getElementById('cmsModal').classList.remove('open');
+  showToast(`Imported ${pendingBulkLessons.length} lessons as draft!`, 'success');
+  await window.refreshAllData();
+};
+
+window.triggerVercelDeploy = async function() {
+  let hook = localStorage.getItem('ds_vercel_hook') || '';
+  if (!hook) {
+    hook = prompt('Paste your Vercel Deploy Hook URL (stored locally in your browser only):') || '';
+    if (!hook.startsWith('https://api.vercel.com/')) {
+      return showToast('Cancelled or invalid Vercel Deploy Hook URL.', 'warning');
+    }
+    localStorage.setItem('ds_vercel_hook', hook.trim());
+  }
+  try {
+    const res = await fetch(hook.trim(), { method: 'POST' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    showToast('Vercel site rebuild triggered! Live pages will update in ~1 minute.', 'success');
+  } catch (e) {
+    showToast('Deploy hook failed: ' + e.message, 'error');
+  }
 };
 
 window.openCmsQuizModal = async function(courseId) {
@@ -1466,6 +1679,73 @@ window.adminLogout = async function() {
   DS.clear();
   window.location.href = 'admin-login.html';
 };
+
+async function loadZeeyaAdmin() {
+  try {
+    const snap = await getDoc(doc(db, 'settings', 'zeeya'));
+    if (snap.exists()) {
+      const d = snap.data();
+      const el = id => document.getElementById(id);
+      if (el('zy-enabled')) el('zy-enabled').checked = d.enabled !== false;
+      if (el('zy-provider') && d.provider) el('zy-provider').value = d.provider;
+      if (el('zy-model') && d.model) el('zy-model').value = d.model;
+      if (el('zy-temp') && d.temperature !== undefined) el('zy-temp').value = d.temperature;
+      if (el('zy-tokens') && d.maxTokens !== undefined) el('zy-tokens').value = d.maxTokens;
+      if (el('zy-daily-limit') && d.dailyUserLimit !== undefined) el('zy-daily-limit').value = d.dailyUserLimit;
+      if (el('zy-budget-cap') && d.dailyBudgetTokens !== undefined) el('zy-budget-cap').value = d.dailyBudgetTokens;
+      if (el('zy-instructions') && d.systemInstructions) el('zy-instructions').value = d.systemInstructions;
+    }
+    const [usageRows, fbRows] = await Promise.all([safeGetAll('zeeyaUsage'), safeGetAll('zeeyaFeedback')]);
+    const globalDays = usageRows.filter(r => !r.id.includes('_u_') && r.date).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const totalMsgs = globalDays.reduce((s, r) => s + Number(r.messages || 0), 0);
+    const totalErrs = globalDays.reduce((s, r) => s + Number(r.errors || 0), 0);
+    const upCount = fbRows.filter(f => f.rating === 'up').length;
+    const downCount = fbRows.filter(f => f.rating === 'down').length;
+
+    const statsEl = document.getElementById('zeeyaUsageStats');
+    if (statsEl) {
+      statsEl.innerHTML = `
+        <div class="card p-12"><strong>${totalMsgs}</strong><div style="font-size:12px;color:var(--muted);">Total Messages</div></div>
+        <div class="card p-12"><strong>${totalErrs}</strong><div style="font-size:12px;color:var(--muted);">Provider Errors</div></div>
+        <div class="card p-12"><strong>👍 ${upCount}</strong><div style="font-size:12px;color:var(--muted);">Helpful Votes</div></div>
+        <div class="card p-12"><strong>👎 ${downCount}</strong><div style="font-size:12px;color:var(--muted);">Unhelpful Votes</div></div>`;
+    }
+    const tblEl = document.getElementById('zeeyaUsageTable');
+    if (tblEl) {
+      if (!globalDays.length) {
+        tblEl.textContent = 'No Zeeya usage recorded yet.';
+      } else {
+        tblEl.innerHTML = `<table style="width:100%;border-collapse:collapse;">
+          <thead><tr style="text-align:left;border-bottom:1px solid var(--border);"><th>Date</th><th>Messages</th><th>Tokens</th><th>Errors</th></tr></thead>
+          <tbody>${globalDays.slice(0, 14).map(r => `<tr style="border-bottom:1px solid #f3e8ec;"><td>${esc(r.date)}</td><td>${Number(r.messages || 0)}</td><td>${Number(r.tokens || 0)}</td><td>${Number(r.errors || 0)}</td></tr>`).join('')}</tbody>
+        </table>`;
+      }
+    }
+  } catch (e) {
+    console.warn('Zeeya admin load error:', e);
+  }
+}
+
+window.saveZeeyaSettings = async function() {
+  const msgEl = document.getElementById('admZeeyaMsg');
+  try {
+    const payload = {
+      enabled: document.getElementById('zy-enabled').checked,
+      provider: document.getElementById('zy-provider').value,
+      model: document.getElementById('zy-model').value.trim() || 'gemini-2.5-flash',
+      temperature: Math.min(1, Math.max(0, Number(document.getElementById('zy-temp').value || 0.4))),
+      maxTokens: Math.min(1500, Math.max(64, Number(document.getElementById('zy-tokens').value || 500))),
+      dailyUserLimit: Math.max(1, Number(document.getElementById('zy-daily-limit').value || 25)),
+      dailyBudgetTokens: Math.max(1000, Number(document.getElementById('zy-budget-cap').value || 250000)),
+      systemInstructions: document.getElementById('zy-instructions').value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+    await setDoc(doc(db, 'settings', 'zeeya'), payload, { merge: true });
+    if (msgEl) { msgEl.className = 'msg-box msg-ok'; msgEl.textContent = '✅ Zeeya settings saved to Firestore (settings/zeeya).'; }
+  } catch (e) {
+    if (msgEl) { msgEl.className = 'msg-box msg-err'; msgEl.textContent = 'Error saving Zeeya settings: ' + e.message; }
+  }
+};
 </script>
 <script>
 function openPage(id, btn) {
@@ -1480,7 +1760,7 @@ function openPage(id, btn) {
     'adm-tests': 'Daily Tests', 'adm-assignments': 'Assignments & Grading',
     'adm-leaderboard': 'Leaderboard & Badges', 'adm-certificates': 'Certificates',
     'adm-community': 'Community Moderation', 'adm-notifications': 'Notifications',
-    'adm-settings': 'Platform Settings', 'adm-competitions': 'Competitions & Challenges',
+    'adm-settings': 'Platform Settings', 'adm-zeeya': 'Zeeya AI Settings & Usage', 'adm-competitions': 'Competitions & Challenges',
     'adm-training': 'Training Programs & Academy', 'adm-scoring': 'Scoring Rules & Fairness',
     'adm-security': 'Suspicious Activity & Audits', 'adm-library': '10-Skill Content Library'
   };

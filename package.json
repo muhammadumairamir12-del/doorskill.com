@@ -1,7 +1,10 @@
 {
   "type": "module",
   "scripts": {
-    "test": "node --test test/*.test.js && npm --prefix cloudflare/worker test"
+    "prebuild": "node scripts/check-secrets.mjs",
+    "build": "node scripts/build.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "test": "node scripts/check-secrets.mjs && node --test test/*.test.js && npm --prefix cloudflare/worker test"
   },
   "dependencies": {
     "firebase": "^13.4.0"
