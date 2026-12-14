@@ -104,76 +104,25 @@ initNavScroll();
 initMobileMenu();
 </script>
 <script type="module">
-import { EXTRACTED_SKILLS } from '../assets/data/extracted-content.js';
-
 let allSkills = [];
-let activeCat = 'all';
-
-// Build categories from skills
-function buildCategories(skills) {
-  const cats = {};
-  skills.forEach(s => {
-    if (!cats[s.categoryId]) {
-      cats[s.categoryId] = { id: s.categoryId, name: s.categoryName, icon: s.icon, color: '#FFF0F5', skills: [] };
-    }
-    cats[s.categoryId].skills.push(s);
-  });
-  return Object.values(cats);
-}
-
 let allCategories = [];
+let activeCat = 'all';
 
 async function initExplore() {
   try {
-    allSkills = EXTRACTED_SKILLS.map(s => ({
-      id: s.id,
-      name: s.name,
-      categoryId: s.categoryId,
-      categoryName: s.categoryName,
-      icon: s.icon || '📚',
-      color: '#FFF0F5',
-      description: s.description || `Learn ${s.name} with free courses, practical exercises, and real-world projects.`,
-      courseCount: s.courseCount || 0,
-      enrolledCount: 0,
-      repoType: s.repoType || 'curated'
-    }));
+    // Load categories and skills from split data files
+    const [catResp, skillsResp] = await Promise.all([
+      fetch('../assets/data/courses/categories.json'),
+      fetch('../assets/data/courses/skills-index.json')
+    ]);
+    allCategories = await catResp.json();
+    allSkills = await skillsResp.json();
 
-    allCategories = buildCategories(allSkills);
     renderPills();
     window.applyFilters();
   } catch (e) {
-    console.log('Using fallback catalog', e);
-    const defaultCats = [
-      { id: 'ai-engineering', name: 'AI & AI Engineering', icon: '🤖', color: '#EFF6FF', skills: [] },
-      { id: 'web-development', name: 'Web Development', icon: '🌐', color: '#EEF2FF', skills: [] },
-      { id: 'python-programming', name: 'Python Programming', icon: '🐍', color: '#F0FDF4', skills: [] },
-      { id: 'graphic-design', name: 'Graphic Design', icon: '🎨', color: '#FDF4FF', skills: [] },
-      { id: 'ui-ux-design', name: 'UI/UX Design', icon: '📐', color: '#FFF0F5', skills: [] },
-      { id: 'digital-marketing', name: 'Digital Marketing', icon: '📣', color: '#FFFBEB', skills: [] },
-      { id: 'freelancing', name: 'Freelancing & Online Earning', icon: '💼', color: '#ECFEFF', skills: [] },
-      { id: 'video-editing', name: 'Video Editing', icon: '🎬', color: '#FFF7ED', skills: [] },
-      { id: 'business-entrepreneurship', name: 'Business & Entrepreneurship', icon: '🚀', color: '#FEF2F2', skills: [] },
-      { id: 'english-communication', name: 'English & Communication', icon: '🗣️', color: '#F0FDFA', skills: [] }
-    ];
-    DS_CATEGORIES.forEach(cat => {
-      cat.skills.forEach(name => {
-        allSkills.push({
-          id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-          name,
-          categoryId: cat.id,
-          categoryName: cat.name,
-          icon: cat.icon,
-          color: cat.color,
-          description: `Learn ${name} with free courses, practical exercises, and real-world projects.`,
-          courseCount: 0,
-          enrolledCount: 0,
-          repoType: 'curated'
-        });
-      });
-    });
-    allCategories = defaultCats;
-    renderPills();
-    window.applyFilters();
+    console.error('Failed to load skill data:', e);
+    document.getElementById('resultsCount').textContent = 'Error loading skills. Please refresh.';
   }
 }
 

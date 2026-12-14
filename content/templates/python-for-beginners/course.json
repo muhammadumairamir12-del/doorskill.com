@@ -1,0 +1,38 @@
+{
+  "title": "Python for Beginners",
+  "slug": "python-for-beginners",
+  "skillId": "python-programming",
+  "category": "Programming & Tech",
+  "level": "Beginner",
+  "language": "English",
+  "description": "Learn Python from scratch with simple explanations, practical examples, hands-on exercises, and beginner-friendly quizzes. Covers variables, conditions, loops, functions, and lists.",
+  "status": "draft",
+  "sourceUrl": "https://github.com/Asabeneh/30-Days-Of-Python",
+  "license": "No root LICENSE (Original rewrite with attribution)",
+  "attribution": "Topic sequence inspired by Asabeneh/30-Days-Of-Python; all explanations, examples, and exercises are original DoorSkill content.",
+  "lessons": [
+    "01-variables-and-data-types.md",
+    "02-conditions-and-loops.md",
+    "03-functions-and-lists.md"
+  ],
+  "quiz": [
+    {
+      "question": "Which Python data type stores whole numbers without a decimal point?",
+      "options": ["str", "int", "float", "bool"],
+      "correctIndex": 1,
+      "explanation": "int represents integers (whole numbers like 5 or -12), whereas float represents decimal numbers."
+    },
+    {
+      "question": "What keyword starts a conditional branch in Python when an earlier condition is False?",
+      "options": ["elseif", "otherwise", "elif", "when"],
+      "correctIndex": 2,
+      "explanation": "Python uses if, elif (short for else if), and else for conditional branching."
+    },
+    {
+      "question": "How do you define a reusable function in Python?",
+      "options": ["function greet():", "def greet():", "func greet():", "create greet():"],
+      "correctIndex": 1,
+      "explanation": "The def keyword defines a function in Python."
+    }
+  ]
+}

@@ -120,11 +120,14 @@ initNavScroll();
 initMobileMenu();
 </script>
 <script type="module">
-import { EXTRACTED_COURSES } from '../assets/data/extracted-content.js';
+let courseData = null;
 
 const params = new URLSearchParams(window.location.search);
 const courseId = params.get('id');
-let courseData = null;
+
+function slugify(name) {
+  return name.toLowerCase().replace(/ /g, '-').replace(/&/g, 'and').replace(/'/g, '').replace(/[^a-z0-9-]/g, '');
+}
 
 async function loadCourse() {
   if (!courseId) {
@@ -133,123 +136,122 @@ async function loadCourse() {
   }
 
   try {
-    courseData = EXTRACTED_COURSES.find(c => c.id === courseId);
-    if (!courseData) {
+    const courseResp = await fetch(`../assets/data/courses/${slugify(courseId)}.json`);
+    if (!courseResp.ok) {
       document.getElementById('cTitle').textContent = 'Course Not Found';
       document.getElementById('cDesc').textContent = 'This course could not be found.';
       return;
     }
-
-    const uid = localStorage.getItem('ds_uid');
-    const role = localStorage.getItem('ds_role');
-    if (courseData.status !== 'published' && courseData.teacherId !== uid && role !== 'admin') {
-      document.getElementById('cTitle').textContent = 'Course Under Review';
-      document.getElementById('cDesc').textContent = 'This course has not been published yet. Please check back later or explore other published courses.';
-      document.getElementById('enrollBtn').style.display = 'none';
-      document.getElementById('syllabusList').innerHTML = '<div class="empty-state p-24"><div class="empty-icon">🔒</div><h3>Not Publicly Available</h3><p>Only published courses reviewed by the DoorSkill team are open for enrollment.</p><a href="explore.html" class="btn btn-fill btn-sm">Explore Published Skills</a></div>';
-      return;
-    }
-
-    document.title = `${courseData.title} — DoorSkill`;
-    document.getElementById('cCrumb').textContent = courseData.title;
-    document.getElementById('cCatBadge').textContent = courseData.skillName || courseData.skillCategory || 'Course';
-    document.getElementById('cLevelBadge').textContent = courseData.difficulty || 'Beginner';
-    document.getElementById('cTitle').textContent = courseData.title;
-    document.getElementById('cDesc').textContent = courseData.description || '';
-    document.getElementById('cTeacher').textContent = courseData.teacherName || 'Instructor';
-    document.getElementById('cLessonCount').textContent = courseData.lessonCount || 0;
-    document.getElementById('cDuration').textContent = courseData.estimatedDuration || 'Self-paced';
-    document.getElementById('cEnrolled').textContent = courseData.enrolledCount || 0;
-    document.getElementById('cThumb').textContent = courseData.thumbnail || '📚';
-    document.getElementById('tName').textContent = courseData.teacherName || 'DoorSkill Teacher';
-    const initials = (courseData.teacherName || 'T').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-    document.getElementById('tAvatar').textContent = initials;
-
-    if (courseData.outcomes && courseData.outcomes.length > 0) {
-      document.getElementById('outcomesBox').style.display = 'block';
-      document.getElementById('outcomesList').innerHTML = courseData.outcomes.map(o => `<li style="font-size:14px;color:var(--mid);">✅ ${o}</li>`).join('');
-    }
-
-    // Build syllabus from modules and lessons
-    const icons = { video: '📹', pdf: '📄', text: '📝', article: '📖', quiz: '🎯', exercise: '🧪', project: '🏆' };
-    let syllabusHtml = '';
-    let lessonNum = 0;
-
-    for (const m of courseData.modules) {
-      const moduleLessons = courseData.lessons.filter(l => l.moduleId === m.id);
-      syllabusHtml += `<div style="padding:14px 18px;border-bottom:1px solid var(--border);gap:12px;">
-        <div style="display:flex;align-items:flex-start;gap:12px;">
-          <span style="width:28px;height:28px;border-radius:50%;background:var(--pink-bg);color:var(--rose);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${m.order}</span>
-          <div style="min-width:0;flex:1;">
-            <div style="font-weight:600;font-size:14px;color:var(--dark);">${escapeHTML(m.title)}</div>
-            <div style="font-size:12px;color:var(--muted);">${moduleLessons.length} lessons</div>
-          </div>
-        </div>
-      </div>`;
-
-      for (const l of moduleLessons) {
-        lessonNum++;
-        const icon = icons[l.type] || '📖';
-        syllabusHtml += `<div class="syllabus-item">
-          <div style="display:flex;align-items:flex-start;gap:12px;">
-            <span style="width:28px;height:28px;border-radius:50%;background:var(--pink-bg);color:var(--rose);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${lessonNum}</span>
-            <div style="min-width:0;flex:1;">
-              <div style="font-weight:600;font-size:14px;color:var(--dark);">${escapeHTML(l.title)}</div>
-              <div style="font-size:12px;color:var(--muted);">${icons[l.type] || '📖'} ${(l.type || 'lesson').toUpperCase()} ${l.duration ? '· ' + l.duration + ' min' : ''}</div>
-            </div>
-          </div>
-          <span style="font-size:12px;color:var(--muted);font-weight:600;">Free</span>
-        </div>`;
-      }
-    }
-    document.getElementById('syllabusList').innerHTML = syllabusHtml;
-
-    // Load exercises, project, resources, attribution
-    try {
-      const [exSnap, resSnap, projSnap] = await Promise.all([
-        // These come from extracted data, no Firebase needed
-        Promise.resolve(courseData.exercises || []),
-        Promise.resolve(courseData.resourceLinks || []),
-        Promise.resolve(courseData.project || null)
-      ]);
-
-      const parts = [];
-
-      exSnap.forEach(ex => {
-        parts.push(`<div><strong>🧪 Exercise: ${escapeHTML(ex.title)}</strong><p style="font-size:13px;color:var(--mid);margin-top:4px;">${escapeHTML(ex.instructions || '')}</p></div>`);
-      });
-
-      projSnap.forEach(pr => {
-        parts.push(`<div><strong>🏆 Real-World Project: ${escapeHTML(pr.title)}</strong><p style="font-size:13px;color:var(--mid);margin-top:4px;">${escapeHTML(pr.description || '')}</p></div>`);
-      });
-
-      if (resSnap.length > 0) {
-        const links = [];
-        resSnap.forEach(r => {
-          links.push(`<a href="${escapeHTML(r.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--rose-dk);font-weight:600;">${escapeHTML(r.title)} ↗</a>`);
-        });
-        parts.push(`<div><strong>🔗 Recommended Resources</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:13px;">${links.join('')}</div></div>`);
-      }
-
-      if (courseData.sourceAttribution) {
-        parts.push(`<div style="font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px;">Source Attribution: ${escapeHTML(courseData.sourceAttribution)} · License: ${escapeHTML(courseData.license || 'Open License')}</div>`);
-      }
-
-      if (parts.length > 0) {
-        document.getElementById('courseExtrasBox').style.display = 'block';
-        document.getElementById('courseExtrasBody').innerHTML = parts.join('');
-      }
-    } catch (e) {}
-
-    // Check enrollment
-    if (uid) {
-      const eSnap = await getDoc(doc(db, 'enrollments', `${uid}_${courseId}`));
-      if (eSnap.exists()) {
-        document.getElementById('enrollBtn').textContent = 'Continue Learning →';
-      }
-    }
+    courseData = await courseResp.json();
   } catch (e) {
     console.error(e);
+    document.getElementById('cTitle').textContent = 'Course Not Found';
+    document.getElementById('cDesc').textContent = 'This course could not be found.';
+    return;
+  }
+
+  const uid = localStorage.getItem('ds_uid');
+  const role = localStorage.getItem('ds_role');
+  if (courseData.status !== 'published' && courseData.teacherId !== uid && role !== 'admin') {
+    document.getElementById('cTitle').textContent = 'Course Under Review';
+    document.getElementById('cDesc').textContent = 'This course has not been published yet. Please check back later or explore other published courses.';
+    document.getElementById('enrollBtn').style.display = 'none';
+    document.getElementById('syllabusList').innerHTML = '<div class="empty-state p-24"><div class="empty-icon">🔒</div><h3>Not Publicly Available</h3><p>Only published courses reviewed by the DoorSkill team are open for enrollment.</p><a href="explore.html" class="btn btn-fill btn-sm">Explore Published Skills</a></div>';
+    return;
+  }
+
+  document.title = `${courseData.title} — DoorSkill`;
+  document.getElementById('cCrumb').textContent = courseData.title;
+  document.getElementById('cCatBadge').textContent = courseData.skillName || courseData.skillCategory || 'Course';
+  document.getElementById('cLevelBadge').textContent = courseData.difficulty || 'Beginner';
+  document.getElementById('cTitle').textContent = courseData.title;
+  document.getElementById('cDesc').textContent = courseData.description || '';
+  document.getElementById('cTeacher').textContent = courseData.teacherName || 'Instructor';
+  document.getElementById('cLessonCount').textContent = courseData.lessonCount || 0;
+  document.getElementById('cDuration').textContent = courseData.estimatedDuration || 'Self-paced';
+  document.getElementById('cEnrolled').textContent = courseData.enrolledCount || 0;
+  document.getElementById('cThumb').textContent = courseData.thumbnail || '📚';
+  document.getElementById('tName').textContent = courseData.teacherName || 'DoorSkill Teacher';
+  const initials = (courseData.teacherName || 'T').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  document.getElementById('tAvatar').textContent = initials;
+
+  if (courseData.outcomes && courseData.outcomes.length > 0) {
+    document.getElementById('outcomesBox').style.display = 'block';
+    document.getElementById('outcomesList').innerHTML = courseData.outcomes.map(o => `<li style="font-size:14px;color:var(--mid);">✅ ${o}</li>`).join('');
+  }
+
+  // Build syllabus from modules and lessons
+  const icons = { video: '📹', pdf: '📄', text: '📝', article: '📖', quiz: '🎯', exercise: '🧪', project: '🏆' };
+  let syllabusHtml = '';
+  let lessonNum = 0;
+
+  for (const m of courseData.modules) {
+    const moduleLessons = courseData.lessons.filter(l => l.moduleId === m.id);
+    syllabusHtml += `<div style="padding:14px 18px;border-bottom:1px solid var(--border);gap:12px;">
+      <div style="display:flex;align-items:flex-start;gap:12px;">
+        <span style="width:28px;height:28px;border-radius:50%;background:var(--pink-bg);color:var(--rose);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${m.order}</span>
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:600;font-size:14px;color:var(--dark);">${escapeHTML(m.title)}</div>
+          <div style="font-size:12px;color:var(--muted);">${moduleLessons.length} lessons</div>
+        </div>
+      </div>
+    </div>`;
+
+    for (const l of moduleLessons) {
+      lessonNum++;
+      const icon = icons[l.type] || '📖';
+      syllabusHtml += `<div class="syllabus-item">
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          <span style="width:28px;height:28px;border-radius:50%;background:var(--pink-bg);color:var(--rose);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${lessonNum}</span>
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:600;font-size:14px;color:var(--dark);">${escapeHTML(l.title)}</div>
+            <div style="font-size:12px;color:var(--muted);">${icons[l.type] || '📖'} ${(l.type || 'lesson').toUpperCase()} ${l.duration ? '· ' + l.duration + ' min' : ''}</div>
+          </div>
+        </div>
+        <span style="font-size:12px;color:var(--muted);font-weight:600;">Free</span>
+      </div>`;
+    }
+  }
+  document.getElementById('syllabusList').innerHTML = syllabusHtml;
+
+  // Load exercises, project, resources, attribution
+  try {
+    const parts = [];
+
+    (courseData.exercises || []).forEach(ex => {
+      parts.push(`<div><strong>🧪 Exercise: ${escapeHTML(ex.title)}</strong><p style="font-size:13px;color:var(--mid);margin-top:4px;">${escapeHTML(ex.instructions || '')}</p></div>`);
+    });
+
+    (courseData.project || []).forEach ? null : (courseData.project && parts.push(`<div><strong>🏆 Real-World Project: ${escapeHTML(courseData.project.title)}</strong><p style="font-size:13px;color:var(--mid);margin-top:4px;">${escapeHTML(courseData.project.description || '')}</p></div>`));
+
+    if (courseData.project) {
+      parts.push(`<div><strong>🏆 Real-World Project: ${escapeHTML(courseData.project.title)}</strong><p style="font-size:13px;color:var(--mid);margin-top:4px;">${escapeHTML(courseData.project.description || '')}</p></div>`);
+    }
+
+    if (courseData.resourceLinks && courseData.resourceLinks.length > 0) {
+      const links = [];
+      courseData.resourceLinks.forEach(r => {
+        links.push(`<a href="${escapeHTML(r.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--rose-dk);font-weight:600;">${escapeHTML(r.title)} ↗</a>`);
+      });
+      parts.push(`<div><strong>🔗 Recommended Resources</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:13px;">${links.join('')}</div></div>`);
+    }
+
+    if (courseData.sourceAttribution) {
+      parts.push(`<div style="font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px;">Source Attribution: ${escapeHTML(courseData.sourceAttribution)} · License: ${escapeHTML(courseData.license || 'Open License')}</div>`);
+    }
+
+    if (parts.length > 0) {
+      document.getElementById('courseExtrasBox').style.display = 'block';
+      document.getElementById('courseExtrasBody').innerHTML = parts.join('');
+    }
+  } catch (e) {}
+
+  // Check enrollment
+  if (uid) {
+    const eSnap = await getDoc(doc(db, 'enrollments', `${uid}_${courseId}`));
+    if (eSnap.exists()) {
+      document.getElementById('enrollBtn').textContent = 'Continue Learning →';
+    }
   }
 }
 

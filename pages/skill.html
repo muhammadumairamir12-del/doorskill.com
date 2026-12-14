@@ -77,44 +77,41 @@
 
 <section class="ds-section">
   <div class="container">
-    <div style="display:grid;grid-template-columns:2fr 1fr;gap:32px;align-items:start;" id="skillLayout">
-      <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
-          <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--dark);margin:0;">Free Courses for This Skill</h2>
-          <div id="skillLevelFilters" style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-fill btn-sm" onclick="filterSkillLevel('all', this)">All Levels</button>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="filterSkillLevel('Beginner', this)">Beginner</button>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="filterSkillLevel('Intermediate', this)">Intermediate</button>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="filterSkillLevel('Advanced', this)">Advanced</button>
-          </div>
-        </div>
-        <div class="grid-2" id="skillCourses">
-          <div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">📚</div><h3>Loading Courses...</h3></div>
-        </div>
-
-        <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--dark);margin:36px 0 18px;">Daily Tests & Assessments</h2>
-        <div id="skillTests">
-          <div class="empty-state card p-24"><div class="empty-icon">📝</div><h3>Loading Tests...</h3></div>
-        </div>
-      </div>
-
-      <div>
-        <div class="card p-24 mb-20">
-          <div style="font-size:16px;font-weight:800;color:var(--dark);margin-bottom:12px;">🏆 Skill Leaderboard (Top 5)</div>
-          <div id="skillLb">
-            <div style="font-size:13px;color:var(--muted);padding:12px 0;">No rankings yet for this skill. Be the first to earn points!</div>
-          </div>
-          <a href="leaderboard.html" class="btn btn-ghost btn-sm btn-full mt-12">View Full Leaderboard →</a>
-        </div>
-
-        <div class="card p-24">
-          <div style="font-size:28px;margin-bottom:8px;">🎓</div>
-          <div style="font-size:16px;font-weight:800;color:var(--dark);margin-bottom:6px;">Teach This Skill</div>
-          <p style="font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:14px;">Are you experienced in <span id="teachSkillName">this skill</span>? Apply to create free courses and help learners globally.</p>
-          <a href="../auth/teacher-apply.html" class="btn btn-outline btn-sm btn-full">Apply to Teach →</a>
-        </div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-wrap;gap:12px;margin-bottom:18px;">
+      <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--dark);margin:0;">Free Courses for This Skill</h2>
+      <div id="skillLevelFilters" style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-fill btn-sm" onclick="filterSkillLevel('all', this)">All Levels</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="filterSkillLevel('Beginner', this)">Beginner</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="filterSkillLevel('Intermediate', this)">Intermediate</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="filterSkillLevel('Advanced', this)">Advanced</button>
       </div>
     </div>
+    <div class="grid-2" id="skillCourses">
+      <div class="empty-state card p-24" style="grid-column:1/-1;"><div class="empty-icon">📚</div><h3>Loading Courses...</h3></div>
+    </div>
+
+    <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--dark);margin:36px 0 18px;">Daily Tests & Assessments</h2>
+    <div id="skillTests">
+      <div class="empty-state card p-24"><div class="empty-icon">📝</div><h3>Loading Tests...</h3></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card p-24 mb-20">
+      <div style="font-size:16px;font-weight:800;color:var(--dark);margin-bottom:12px;">🏆 Skill Leaderboard (Top 5)</div>
+      <div id="skillLb">
+        <div style="font-size:13px;color:var(--muted);padding:12px 0;">No rankings yet for this skill. Be the first to earn points!</div>
+      </div>
+      <a href="leaderboard.html" class="btn btn-ghost btn-sm btn-full mt-12">View Full Leaderboard →</a>
+    </div>
+
+    <div class="card p-24">
+      <div style="font-size:28px;margin-bottom:8px;">🎓</div>
+      <div style="font-size:16px;font-weight:800;color:var(--dark);margin-bottom:6px;">Teach This Skill</div>
+      <p style="font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:14px;">Are you experienced in <span id="teachSkillName">this skill</span>? Apply to create free courses and help learners globally.</p>
+      <a href="../auth/teacher-apply.html" class="btn btn-outline btn-sm btn-full">Apply to Teach →</a>
+    </div>
+  </div>
   </div>
 </section>
 
@@ -128,7 +125,8 @@ initNavScroll();
 initMobileMenu();
 </script>
 <script type="module">
-import { EXTRACTED_SKILLS, EXTRACTED_COURSES } from '../assets/data/extracted-content.js';
+let courseData = null;
+let skillCoursesList = [];
 
 const params = new URLSearchParams(window.location.search);
 const skillId = params.get('id') || 'html-css';
@@ -137,16 +135,38 @@ const rawName = params.get('name');
 let resolvedName = rawName || skillId.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 let resolvedIcon = '📚';
 let resolvedCat = 'Skill';
-let skillCoursesList = [];
 
 async function initSkillPage() {
-  // Find skill in extracted data
-  const skill = EXTRACTED_SKILLS.find(s => s.id === skillId || s.name.toLowerCase() === resolvedName.toLowerCase());
-  if (skill) {
-    resolvedName = skill.name;
-    resolvedIcon = skill.icon;
-    resolvedCat = skill.categoryName;
-    document.getElementById('skillDesc').textContent = skill.description;
+  // Load skill data from split file
+  try {
+    const cat = skillId.split('-')[0];
+    // Map skill ID to category slug for loading the right category skills file
+    const categoryMap = {
+      'ai': 'ai-and-ai-engineering',
+      'web': 'web-development',
+      'py': 'python-programming',
+      'gd': 'graphic-design',
+      'ux': 'ui-ux-design',
+      'mkt': 'digital-marketing',
+      'frl': 'freelancing-and-online-earning',
+      'vid': 'video-editing',
+      'biz': 'business-and-entrepreneurship',
+      'eng': 'english-and-communication'
+    };
+    const catSlug = categoryMap[cat] || skillId.split('-')[0];
+
+    const skillResp = await fetch(`../assets/data/courses/${catSlug}-skills.json`);
+    const skills = await skillResp.json();
+    const skill = skills.find(s => s.id === skillId);
+
+    if (skill) {
+      resolvedName = skill.name;
+      resolvedIcon = skill.icon;
+      resolvedCat = skill.categoryName;
+      document.getElementById('skillDesc').textContent = skill.description;
+    }
+  } catch (e) {
+    console.error('Failed to load skill data:', e);
   }
 
   document.title = `${resolvedName} — DoorSkill`;
@@ -156,10 +176,29 @@ async function initSkillPage() {
   document.getElementById('skillTitle').textContent = resolvedName;
   document.getElementById('teachSkillName').textContent = resolvedName;
 
-  // Load courses for this skill from extracted data
-  skillCoursesList = EXTRACTED_COURSES.filter(c =>
-    c.skillId === skillId || c.skillName.toLowerCase() === resolvedName.toLowerCase()
-  ).sort((a, b) => (a.order || 99) - (b.order || 99));
+  // Load courses for this skill from individual course files
+  skillCoursesList = [];
+  try {
+    // Load all courses for this skill by fetching each course file
+    // We know the course IDs follow the pattern: {skillId}-{level}
+    const levels = ['beginner', 'intermediate', 'advanced'];
+    for (const level of levels) {
+      const courseId = `${skillId}-${level}`;
+      try {
+        const courseResp = await fetch(`../assets/data/courses/${slugify(courseId)}.json`);
+        if (courseResp.ok) {
+          const course = await courseResp.json();
+          skillCoursesList.push(course);
+        }
+      } catch (e) {
+        // Course file might not exist, skip
+      }
+    }
+  } catch (e) {
+    console.error('Failed to load courses:', e);
+  }
+
+  skillCoursesList.sort((a, b) => (a.order || 99) - (b.order || 99));
 
   // Compute stats
   const totalLessons = skillCoursesList.reduce((sum, c) => sum + (c.lessonCount || 0), 0);
@@ -216,7 +255,7 @@ async function initSkillPage() {
 
   window.renderSkillCourses('all');
 
-  // Load skill leaderboard (real data only)
+  // Load skill leaderboard
   try {
     const lSnap = await getDocs(query(collection(db, 'leaderboard'), where('skillName', '==', resolvedName)));
     if (!lSnap.empty) {
@@ -231,6 +270,10 @@ async function initSkillPage() {
       }).join('');
     }
   } catch (e) {}
+}
+
+function slugify(name) {
+  return name.toLowerCase().replace(/ /g, '-').replace(/&/g, 'and').replace(/'/g, '').replace(/[^a-z0-9-]/g, '');
 }
 
 initSkillPage();

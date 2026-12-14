@@ -171,11 +171,14 @@ body{background:var(--cream);min-height:100vh;display:flex;flex-direction:column
 
 <script src="../assets/shared.js"></script>
 <script type="module">
-import { EXTRACTED_COURSES } from '../assets/data/extracted-content.js';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, serverTimestamp, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { DS_FCM } from "../assets/services/fcm-service.js";
+
+function slugify(name) {
+  return name.toLowerCase().replace(/ /g, '-').replace(/&/g, 'and').replace(/'/g, '').replace(/[^a-z0-9-]/g, '');
+}
 
 const app  = initializeApp(DS_FIREBASE_CONFIG);
 const auth = getAuth(app);
@@ -230,13 +233,14 @@ async function initLearningFcm(){
 async function initWorkspace() {
   showLoad('Loading Course...', 'Fetching lessons and progress');
   try {
-    // Load course from extracted content
-    courseData = EXTRACTED_COURSES.find(c => c.id === courseId);
-    if (!courseData) {
+    // Load course from individual course file
+    const courseResp = await fetch(`../assets/data/courses/${slugify(courseId)}.json`);
+    if (!courseResp.ok) {
       hideLoad();
       renderError('Course Not Found', 'This course does not exist or has been removed.');
       return;
     }
+    courseData = await courseResp.json();
     document.getElementById('topCourseTitle').textContent = courseData.title || 'Course';
     document.title = `${courseData.title || 'Learning'} — DoorSkill`;
 

@@ -29,7 +29,9 @@ test('index.html has canonical, hreflang, JSON-LD, preconnect, and single h1', (
   assert.match(html, /SiteNavigationElement/i);
   assert.match(html, /rel=["']preconnect["']/i);
   assert.equal((html.match(/<h1[\s>]/gi) || []).length, 1);
-  assert.doesNotMatch(html, /10,000\+|1,500\+|1,247/, 'index.html should not contain fake hardcoded traffic/enrollment stats');
+  assert.doesNotMatch(html, /500\+|10K\+|200\+|150\+|10,000\+|1,500\+|1,247/, 'index.html should not contain fake hardcoded traffic/enrollment stats');
+  assert.equal(fs.existsSync('ads.txt'), true, 'ads.txt should exist at root');
+  assert.equal(fs.existsSync('pages/contact.html'), true, 'pages/contact.html should exist');
 });
 
 test('all public articles in pages/articles/ have canonical, hreflang, Article schema, and single h1', () => {
